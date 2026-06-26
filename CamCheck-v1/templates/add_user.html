@@ -1,0 +1,239 @@
+{% extends "base.html" %}
+
+{% block title %}Add User - NIDEC{% endblock %}
+
+{% block extra_css %}
+
+
+{% endblock %}
+
+{% block back_btn %}
+    <a href="/" class="header-back-btn">&#9664;</a>
+{% endblock %}
+
+{% block content %}
+<div class="add-user-container">
+    <div class="form-container">
+        <div class="form-group">
+            <label>ID:</label>
+            <input type="text" id="empNo" maxlength="10" placeholder="10 chữ số">
+            <div class="error-message" id="errorEmpNo" style="color: red; font-size: 0.85em;"></div>
+        </div>
+            
+        <div class="form-group">
+            <label>Họ tên:</label>
+            <input type="text" id="empName" placeholder="nhap ten">
+            <div class="error-message" id="errorName" style="color: red; font-size: 0.85em;"></div>
+        </div>
+            
+        <div class="form-group">
+            <label>Phòng ban:</label>
+            <input type="text" id="empSection">
+            <div class="error-message" id="errorSection" style="color: red; font-size: 0.85em;"></div>
+        </div>
+            
+        <div class="button-group">
+            <button class="btn btn-primary" id="saveBtn">Save</button>
+            <button class="btn btn-primary" id="retakeBtn" style="display: none;">Chụp lại</button>
+        </div>
+            
+        <div class="capture-status" id="captureStatus" style="margin-top: 15px; font-weight: bold; color: gray;">Chưa chụp ảnh</div>
+    </div>
+        
+    <div class="camera-container">
+        <video id="videoElement" autoplay playsinline style="display:none;"></video>
+        <canvas id="canvas"></canvas>
+        <div id="faceGuide" class="face-guide"></div>
+        <div id="liveStatus" class="live-status">Đang chuẩn bị camera...</div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    let isCaptured = false;
+    let captureOk = false;
+    const videoElement = document.getElementById('videoElement');
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    const captureCanvas = document.createElement('canvas');
+    const captureCtx = captureCanvas.getContext('2d');
+    let stream = null;
+    let liveCheckInterval = null;
+    let liveChecking = false;
+
+    // 1. Khởi tạo Camera
+    async function initCamera() {
+        try {
+            stream = await navigator.mediaDevices.getUserMedia({ 
+                video: { 
+                    width: { ideal: 640 }, 
+                    height: { ideal: 480 },
+                    facingMode: 'user'
+                } 
+            });
+            videoElement.srcObject = stream;
+            
+            videoElement.onloadedmetadata = () => {
+                canvas.width = 350;
+                canvas.height = 350;
+                captureCanvas.width = videoElement.videoWidth || 640;
+                captureCanvas.height = videoElement.videoHeight || 480;
+                drawVideo();
+                startLiveCheck();
+            };
+        } catch (error) {
+            console.error('Camera error:', error);
+            alert('Lỗi: Không thể truy cập camera. Vui lòng kiểm tra quyền truy cập.');
+        }
+    }
+
+    // 2. Vẽ Video lên Canvas
+    function drawVideo() {
+        if (!stream || isCaptured) {
+            if (!isCaptured) setTimeout(drawVideo, 30);
+            return;
+        }
+        ctx.drawImage(videoElement, 0, 0, canvas.width, canvas.height);
+        captureCtx.drawImage(videoElement, 0, 0, captureCanvas.width, captureCanvas.height);
+        setTimeout(drawVideo, 30);
+    }
+    
+    // 3. Auto-capture logic
+    function startLiveCheck() {
+        const guide = document.getElementById('faceGuide');
+        const status = document.getElementById('liveStatus');
+        const captureStatus = document.getElementById('captureStatus');
+        const retakeBtn = document.getElementById('retakeBtn');
+
+        liveCheckInterval = setInterval(() => {
+            if (!stream || isCaptured || liveChecking) return;
+
+            liveChecking = true;
+
+            captureCanvas.toBlob(blob => {
+                if (!blob) {
+                    liveChecking = false;
+                    return;
+                }
+
+                const formData = new FormData();
+                formData.append('frame', blob, 'check.jpg');
+
+                fetch('/api/capture_frame', { method: 'POST', body: formData })
+                    .then(res => res.json())
+                    .then(data => {
+                        if (data.success) {
+                            // Kích hoạt chụp
+                            isCaptured = true;
+                            captureOk = true;
+
+                            guide.classList.add('good');
+                            status.textContent = "✅ Đã tự động chụp! Bấm Save để lưu.";
+                            status.style.color = "#25d400";
+
+                            captureStatus.textContent = "Ảnh đã đạt chuẩn";
+                            captureStatus.style.color = "#1faa00";
+                            retakeBtn.style.display = 'inline-block';
+                        } else {
+                            guide.classList.remove('good');
+                            status.textContent = "⚠️ " + data.message;
+                            status.style.color = "#ff4444";
+                        }
+                    })
+                    .catch(err => console.error("Lỗi kiểm tra khung hình:", err))
+                    .finally(() => { liveChecking = false; });
+            }, 'image/jpeg', 0.95);
+        }, 1500); 
+    }
+
+    // 4. Nút chụp lại
+    document.getElementById('retakeBtn').addEventListener('click', function() {
+        isCaptured = false;
+        captureOk = false;
+        this.style.display = 'none';
+        
+        document.getElementById('captureStatus').textContent = 'Đang canh khuôn mặt...';
+        document.getElementById('captureStatus').style.color = 'gray';
+        document.getElementById('liveStatus').textContent = "Đang kiểm tra...";
+        document.getElementById('liveStatus').style.color = "white";
+        document.getElementById('faceGuide').classList.remove('good');
+        
+        drawVideo(); 
+    });
+
+    // 5. Nút Save (Đã gộp và xóa phần trùng lặp)
+    document.getElementById('saveBtn').addEventListener('click', function() {
+        document.getElementById('errorEmpNo').textContent = '';
+        document.getElementById('errorName').textContent = '';
+        document.getElementById('errorSection').textContent = '';
+        
+        const empNo = document.getElementById('empNo').value.trim();
+        const empName = document.getElementById('empName').value.trim();
+        const empSection = document.getElementById('empSection').value.trim();
+        let hasError = false;
+        
+        // Validate
+        if (!empNo) { document.getElementById('errorEmpNo').textContent = 'Emp.No không được trống'; hasError = true; } 
+        else if (!/^\d{10}$/.test(empNo)) { document.getElementById('errorEmpNo').textContent = 'Phải là 10 chữ số'; hasError = true; }
+        
+        if (!empName) { document.getElementById('errorName').textContent = 'Tên không được trống'; hasError = true; } 
+        else if (!/^[\p{L}\s]+$/u.test(empName)) { document.getElementById('errorName').textContent = 'Chỉ chứa chữ và khoảng trắng'; hasError = true; }
+        
+        if (!empSection) { document.getElementById('errorSection').textContent = 'Phòng ban không được trống'; hasError = true; }
+        
+        if (empNo.includes('-') || empName.includes('-') || empSection.includes('-')) {
+            alert("Các trường không được chứa ký tự '-'");
+            hasError = true;
+        }
+        
+        if (hasError) return;
+        
+        if (!isCaptured || !captureOk) {
+            alert('Chưa có ảnh hợp lệ. Vui lòng đưa mặt vào camera để hệ thống tự chụp!');
+            return;
+        }
+        
+        // Submit API
+        fetch('/api/save_employee', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ emp_code: empNo, name: empName, section: empSection })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert(data.message);
+                // Reset toàn bộ form
+                document.getElementById('empNo').value = '';
+                document.getElementById('empName').value = '';
+                document.getElementById('empSection').value = '';
+                
+                isCaptured = false;
+                captureOk = false;
+                document.getElementById('retakeBtn').style.display = 'none';
+                document.getElementById('captureStatus').textContent = 'Chưa chụp ảnh';
+                document.getElementById('captureStatus').style.color = 'gray';
+                document.getElementById('liveStatus').textContent = "Đang chuẩn bị camera...";
+                document.getElementById('faceGuide').classList.remove('good');
+                drawVideo();
+            } else {
+                alert(data.message);
+            }
+        })
+        .catch(error => alert('Lỗi kết nối: ' + error));
+    });
+
+    // 6. Khởi động
+    initCamera();
+
+    // Dọn dẹp interval và tắt camera khi rời trang
+    window.addEventListener('beforeunload', function() {
+        if (liveCheckInterval) clearInterval(liveCheckInterval);
+        if (stream) {
+            stream.getTracks().forEach(track => track.stop());
+            stream = null;
+        }
+    });
+</script>
+{% endblock %}

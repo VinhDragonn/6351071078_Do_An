@@ -1,0 +1,1006 @@
+{% extends "base.html" %}
+
+{% block title %}CamCheck Pro - Mobile Enhanced{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Mobile-First Responsive Design */
+    @media (max-width: 768px) {
+        .mobile-container {
+            padding: 10px;
+        }
+        
+        .mobile-header {
+            background: linear-gradient(135deg, #1faa00 0%, #168f00 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .mobile-header h1 {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+        
+        .mobile-header .subtitle {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        
+        .mobile-camera-container {
+            position: relative;
+            width: 100%;
+            max-width: 400px;
+            margin: 0 auto 20px;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+        }
+        
+        .mobile-camera-container video,
+        .mobile-camera-container canvas {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+        
+        .mobile-controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .mobile-btn {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .mobile-btn.primary {
+            background: #1faa00;
+            color: white;
+        }
+        
+        .mobile-btn.secondary {
+            background: #f8f9fa;
+            color: #333;
+            border: 2px solid #ddd;
+        }
+        
+        .mobile-btn:active {
+            transform: scale(0.95);
+        }
+        
+        .mobile-info-card {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+            margin-bottom: 15px;
+        }
+        
+        .mobile-info-card h3 {
+            color: #1faa00;
+            margin-bottom: 10px;
+            font-size: 18px;
+        }
+        
+        .mobile-info-card .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .mobile-info-card .info-row:last-child {
+            border-bottom: none;
+        }
+        
+        .mobile-status {
+            text-align: center;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+        
+        .mobile-status.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .mobile-status.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .mobile-status.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        
+        .mobile-features {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .mobile-feature {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            border: 2px solid transparent;
+            transition: all 0.3s;
+        }
+        
+        .mobile-feature.active {
+            border-color: #1faa00;
+            background: #f0f8f0;
+        }
+        
+        .mobile-feature .icon {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+        
+        .mobile-feature .label {
+            font-size: 12px;
+            color: #666;
+        }
+        
+        .mobile-kpi-summary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .mobile-kpi-summary h3 {
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+        
+        .mobile-kpi-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        
+        .mobile-kpi-item {
+            text-align: center;
+        }
+        
+        .mobile-kpi-item .value {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .mobile-kpi-item .label {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+        
+        .mobile-navigation {
+            display: flex;
+            justify-content: space-around;
+            background: white;
+            padding: 15px 0;
+            border-radius: 15px;
+            box-shadow: 0 -3px 10px rgba(0,0,0,0.1);
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+        }
+        
+        .mobile-nav-item {
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .mobile-nav-item.active {
+            color: #1faa00;
+        }
+        
+        .mobile-nav-item .icon {
+            font-size: 20px;
+            margin-bottom: 5px;
+        }
+        
+        .mobile-nav-item .label {
+            font-size: 10px;
+        }
+        
+        .mobile-content {
+            padding-bottom: 80px; /* Space for fixed navigation */
+        }
+        
+        /* Touch-friendly buttons */
+        .mobile-touch-target {
+            min-height: 44px;
+            min-width: 44px;
+        }
+        
+        /* Loading spinner */
+        .mobile-loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .mobile-spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #1faa00;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* AI Features display */
+        .ai-analysis {
+            background: #f0f8ff;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            border-left: 4px solid #1faa00;
+        }
+        
+        .ai-analysis h4 {
+            color: #1faa00;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+        
+        .ai-metrics {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+        
+        .ai-metric {
+            text-align: center;
+        }
+        
+        .ai-metric .value {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .ai-metric .label {
+            font-size: 10px;
+            color: #666;
+        }
+        
+        .ai-emotion {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: 600;
+            margin: 5px 5px 5px 0;
+        }
+        
+        .ai-emotion.happy { background: #d4edda; color: #155724; }
+        .ai-emotion.sad { background: #f8d7da; color: #721c24; }
+        .ai-emotion.angry { background: #fff3cd; color: #856404; }
+        .ai-emotion.neutral { background: #e2e3e5; color: #383d41; }
+    }
+    
+    /* Desktop fallback */
+    @media (min-width: 769px) {
+        .mobile-container {
+            max-width: 500px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .mobile-navigation {
+            position: static;
+            margin-top: 20px;
+        }
+        
+        .mobile-content {
+            padding-bottom: 0;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="mobile-container">
+    <!-- Mobile Header -->
+    <div class="mobile-header">
+        <h1>📱 CamCheck Pro</h1>
+        <div class="subtitle">AI Face Recognition on Mobile</div>
+    </div>
+    
+    <!-- Status Display -->
+    <div id="mobileStatus" class="mobile-status info">
+        📷 Initializing camera...
+    </div>
+    
+    <!-- Camera Container -->
+    <div class="mobile-camera-container">
+        <video id="mobileVideoElement" autoplay playsinline style="display:none;"></video>
+        <canvas id="mobileCanvas"></canvas>
+    </div>
+    
+    <!-- AI Analysis Display -->
+    <div id="aiAnalysis" class="ai-analysis" style="display:none;">
+        <h4>🤖 AI Analysis</h4>
+        <div class="ai-metrics">
+            <div class="ai-metric">
+                <div class="value" id="qualityScore">-</div>
+                <div class="label">Quality</div>
+            </div>
+            <div class="ai-metric">
+                <div class="value" id="antiSpoofScore">-</div>
+                <div class="label">Real Face</div>
+            </div>
+            <div class="ai-metric">
+                <div class="value" id="confidence">-</div>
+                <div class="label">Confidence</div>
+            </div>
+        </div>
+        <div id="emotionDisplay" style="margin-top: 10px;"></div>
+    </div>
+    
+    <!-- Employee Info Card -->
+    <div id="employeeInfo" class="mobile-info-card" style="display:none;">
+        <h3>👤 Employee Information</h3>
+        <div class="info-row">
+            <span>ID:</span>
+            <span id="empId">-</span>
+        </div>
+        <div class="info-row">
+            <span>Name:</span>
+            <span id="empName">-</span>
+        </div>
+        <div class="info-row">
+            <span>Department:</span>
+            <span id="empDept">-</span>
+        </div>
+        <div class="info-row">
+            <span>Check-in Time:</span>
+            <span id="checkinTime">-</span>
+        </div>
+    </div>
+    
+    <!-- Mobile Controls -->
+    <div class="mobile-controls">
+        <button id="checkinBtn" class="mobile-btn primary mobile-touch-target">
+            🚀 Check In
+        </button>
+        <button id="switchCameraBtn" class="mobile-btn secondary mobile-touch-target">
+            🔄 Switch Camera
+        </button>
+    </div>
+    
+    <!-- Mobile Features -->
+    <div class="mobile-features">
+        <div class="mobile-feature active" id="cameraFeature">
+            <div class="icon">📷</div>
+            <div class="label">Camera</div>
+        </div>
+        <div class="mobile-feature" id="aiFeature">
+            <div class="icon">🤖</div>
+            <div class="label">AI Analysis</div>
+        </div>
+        <div class="mobile-feature" id="securityFeature">
+            <div class="icon">🔐</div>
+            <div class="label">Security</div>
+        </div>
+        <div class="mobile-feature" id="offlineFeature">
+            <div class="icon">📱</div>
+            <div class="label">Offline</div>
+        </div>
+    </div>
+    
+    <!-- KPI Summary -->
+    <div class="mobile-kpi-summary">
+        <h3>📊 Today's KPI</h3>
+        <div class="mobile-kpi-grid">
+            <div class="mobile-kpi-item">
+                <div class="value" id="totalCheckins">-</div>
+                <div class="label">Total Check-ins</div>
+            </div>
+            <div class="mobile-kpi-item">
+                <div class="value" id="onTimeRate">-</div>
+                <div class="label">On-Time Rate</div>
+            </div>
+            <div class="mobile-kpi-item">
+                <div class="value" id="activeUsers">-</div>
+                <div class="label">Active Users</div>
+            </div>
+            <div class="mobile-kpi-item">
+                <div class="value" id="avgQuality">-</div>
+                <div class="label">Avg Quality</div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Loading Spinner -->
+    <div id="mobileLoading" class="mobile-loading">
+        <div class="mobile-spinner"></div>
+        <div>Processing...</div>
+    </div>
+    
+    <!-- Mobile Content -->
+    <div class="mobile-content">
+        <!-- Additional content can be added here -->
+    </div>
+    
+    <!-- Mobile Navigation -->
+    <div class="mobile-navigation">
+        <div class="mobile-nav-item active" data-page="home">
+            <div class="icon">🏠</div>
+            <div class="label">Home</div>
+        </div>
+        <div class="mobile-nav-item" data-page="checkin">
+            <div class="icon">📷</div>
+            <div class="label">Check In</div>
+        </div>
+        <div class="mobile-nav-item" data-page="kpi">
+            <div class="icon">📊</div>
+            <div class="label">KPI</div>
+        </div>
+        <div class="mobile-nav-item" data-page="profile">
+            <div class="icon">👤</div>
+            <div class="label">Profile</div>
+        </div>
+        <div class="mobile-nav-item" data-page="settings">
+            <div class="icon">⚙️</div>
+            <div class="label">Settings</div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Mobile Enhanced CamCheck
+class MobileCamCheck {
+    constructor() {
+        this.video = document.getElementById('mobileVideoElement');
+        this.canvas = document.getElementById('mobileCanvas');
+        this.ctx = this.canvas.getContext('2d');
+        this.stream = null;
+        this.facingMode = 'user';
+        this.isProcessing = false;
+        this.currentFrame = null;
+        
+        this.init();
+    }
+    
+    async init() {
+        try {
+            await this.initCamera();
+            this.setupEventListeners();
+            this.loadKPIData();
+            this.checkNetworkStatus();
+            this.setupServiceWorker();
+            
+            this.updateStatus('📷 Camera ready - Position your face', 'info');
+        } catch (error) {
+            this.updateStatus('❌ Camera initialization failed', 'error');
+            console.error('Mobile init error:', error);
+        }
+    }
+    
+    async initCamera() {
+        try {
+            const constraints = {
+                video: {
+                    facingMode: this.facingMode,
+                    width: { ideal: 640 },
+                    height: { ideal: 480 }
+                }
+            };
+            
+            this.stream = await navigator.mediaDevices.getUserMedia(constraints);
+            this.video.srcObject = this.stream;
+            
+            await this.video.play();
+            
+            // Setup canvas dimensions
+            this.canvas.width = this.video.videoWidth || 640;
+            this.canvas.height = this.video.videoHeight || 480;
+            
+            // Start video processing
+            this.startVideoProcessing();
+            
+        } catch (error) {
+            console.error('Camera error:', error);
+            throw error;
+        }
+    }
+    
+    startVideoProcessing() {
+        const processFrame = () => {
+            if (this.stream && this.stream.active) {
+                this.ctx.drawImage(this.video, 0, 0, this.canvas.width, this.canvas.height);
+                
+                // Capture current frame for processing
+                this.currentFrame = this.canvas.toDataURL('image/jpeg', 0.8);
+                
+                requestAnimationFrame(processFrame);
+            }
+        };
+        
+        processFrame();
+    }
+    
+    setupEventListeners() {
+        // Check-in button
+        document.getElementById('checkinBtn').addEventListener('click', () => {
+            this.performCheckIn();
+        });
+        
+        // Switch camera button
+        document.getElementById('switchCameraBtn').addEventListener('click', () => {
+            this.switchCamera();
+        });
+        
+        // Feature toggles
+        document.querySelectorAll('.mobile-feature').forEach(feature => {
+            feature.addEventListener('click', () => {
+                this.toggleFeature(feature.id);
+            });
+        });
+        
+        // Navigation
+        document.querySelectorAll('.mobile-nav-item').forEach(nav => {
+            nav.addEventListener('click', () => {
+                this.navigateTo(nav.dataset.page);
+            });
+        });
+        
+        // Handle page visibility changes
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) {
+                this.pauseCamera();
+            } else {
+                this.resumeCamera();
+            }
+        });
+        
+        // Handle orientation changes
+        window.addEventListener('orientationchange', () => {
+            setTimeout(() => this.adjustCanvasSize(), 100);
+        });
+    }
+    
+    async performCheckIn() {
+        if (this.isProcessing) return;
+        
+        this.isProcessing = true;
+        this.showLoading(true);
+        this.updateStatus('🤖 Processing face...', 'info');
+        
+        try {
+            // Enhanced face recognition with AI
+            const formData = new FormData();
+            const blob = this.dataURLtoBlob(this.currentFrame);
+            formData.append('frame', blob, 'checkin.jpg');
+            
+            const response = await fetch('/api/enhanced_face_recognition', {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${localStorage.getItem('jwt_token')}`
+                },
+                body: formData
+            });
+            
+            const data = await response.json();
+            
+            if (data.success && data.faces && data.faces.length > 0) {
+                const face = data.faces[0];
+                
+                // Display AI analysis
+                this.displayAIAnalysis(face);
+                
+                if (face.match) {
+                    this.displayEmployeeInfo(face.match);
+                    this.updateStatus(`✅ Check-in successful! Welcome ${face.match.name}`, 'success');
+                    
+                    // Store offline check-in
+                    this.storeOfflineCheckin(face.match);
+                    
+                    // Update KPI
+                    this.updateKPIDisplay();
+                } else {
+                    this.updateStatus('❌ Face not recognized. Please try again.', 'error');
+                }
+            } else {
+                this.updateStatus(data.message || '❌ No face detected', 'error');
+            }
+            
+        } catch (error) {
+            console.error('Check-in error:', error);
+            this.updateStatus('❌ Network error. Check your connection.', 'error');
+            
+            // Store for offline sync
+            this.storeOfflineCheckin(null, true);
+        } finally {
+            this.isProcessing = false;
+            this.showLoading(false);
+        }
+    }
+    
+    displayAIAnalysis(faceData) {
+        const analysisDiv = document.getElementById('aiAnalysis');
+        const qualityScore = document.getElementById('qualityScore');
+        const antiSpoofScore = document.getElementById('antiSpoofScore');
+        const confidence = document.getElementById('confidence');
+        const emotionDisplay = document.getElementById('emotionDisplay');
+        
+        qualityScore.textContent = Math.round(faceData.quality_score * 100) + '%';
+        antiSpoofScore.textContent = faceData.is_real ? '✅' : '❌';
+        confidence.textContent = Math.round(faceData.confidence * 100) + '%';
+        
+        // Display emotion
+        if (faceData.emotion) {
+            emotionDisplay.innerHTML = `
+                <div class="ai-emotion ${faceData.emotion}">
+                    Emotion: ${faceData.emotion.toUpperCase()}
+                </div>
+            `;
+        }
+        
+        analysisDiv.style.display = 'block';
+    }
+    
+    displayEmployeeInfo(matchData) {
+        const infoDiv = document.getElementById('employeeInfo');
+        const empId = document.getElementById('empId');
+        const empName = document.getElementById('empName');
+        const empDept = document.getElementById('empDept');
+        const checkinTime = document.getElementById('checkinTime');
+        
+        const [empCode, name, section] = matchData.name.split('-');
+        
+        empId.textContent = empCode;
+        empName.textContent = name;
+        empDept.textContent = section;
+        checkinTime.textContent = new Date().toLocaleTimeString();
+        
+        infoDiv.style.display = 'block';
+    }
+    
+    async switchCamera() {
+        this.facingMode = this.facingMode === 'user' ? 'environment' : 'user';
+        
+        if (this.stream) {
+            this.stream.getTracks().forEach(track => track.stop());
+        }
+        
+        await this.initCamera();
+        this.updateStatus(`📷 Camera switched to ${this.facingMode}`, 'info');
+    }
+    
+    toggleFeature(featureId) {
+        const feature = document.getElementById(featureId);
+        const isActive = feature.classList.contains('active');
+        
+        // Toggle active state
+        document.querySelectorAll('.mobile-feature').forEach(f => f.classList.remove('active'));
+        
+        if (!isActive) {
+            feature.classList.add('active');
+            this.handleFeatureActivation(featureId);
+        }
+    }
+    
+    handleFeatureActivation(featureId) {
+        switch(featureId) {
+            case 'cameraFeature':
+                this.updateStatus('📷 Camera mode activated', 'info');
+                break;
+            case 'aiFeature':
+                this.updateStatus('🤖 AI analysis enabled', 'info');
+                document.getElementById('aiAnalysis').style.display = 'block';
+                break;
+            case 'securityFeature':
+                this.updateStatus('🔐 Security mode activated', 'info');
+                break;
+            case 'offlineFeature':
+                this.updateStatus('📱 Offline mode ready', 'info');
+                break;
+        }
+    }
+    
+    navigateTo(page) {
+        // Update navigation
+        document.querySelectorAll('.mobile-nav-item').forEach(nav => nav.classList.remove('active'));
+        document.querySelector(`[data-page="${page}"]`).classList.add('active');
+        
+        // Handle navigation
+        switch(page) {
+            case 'home':
+                window.location.href = '/';
+                break;
+            case 'checkin':
+                // Already on checkin page
+                break;
+            case 'kpi':
+                window.location.href = '/kpi';
+                break;
+            case 'profile':
+                this.showProfile();
+                break;
+            case 'settings':
+                this.showSettings();
+                break;
+        }
+    }
+    
+    async loadKPIData() {
+        try {
+            const response = await fetch('/api/kpi_summary', {
+                headers: {
+                    'Authorization': `Bearer ${localStorage.getItem('jwt_token')}`
+                }
+            });
+            
+            const data = await response.json();
+            
+            if (data.success) {
+                document.getElementById('totalCheckins').textContent = data.summary.total_checkins || '0';
+                document.getElementById('onTimeRate').textContent = data.summary.on_time_rate || '0%';
+                document.getElementById('activeUsers').textContent = data.summary.active_users || '0';
+                document.getElementById('avgQuality').textContent = data.summary.avg_quality || '0%';
+            }
+        } catch (error) {
+            console.error('KPI load error:', error);
+        }
+    }
+    
+    updateKPIDisplay() {
+        // Increment check-in count
+        const checkinsElement = document.getElementById('totalCheckins');
+        const currentCount = parseInt(checkinsElement.textContent) || 0;
+        checkinsElement.textContent = currentCount + 1;
+    }
+    
+    checkNetworkStatus() {
+        const isOnline = navigator.onLine;
+        const offlineFeature = document.getElementById('offlineFeature');
+        
+        if (!isOnline) {
+            offlineFeature.classList.add('active');
+            this.updateStatus('📱 Offline mode - Check-ins will sync when online', 'info');
+        }
+        
+        window.addEventListener('online', () => {
+            this.updateStatus('🌐 Back online - Syncing offline data...', 'info');
+            this.syncOfflineData();
+        });
+        
+        window.addEventListener('offline', () => {
+            this.updateStatus('📱 Offline mode activated', 'warning');
+        });
+    }
+    
+    async setupServiceWorker() {
+        if ('serviceWorker' in navigator) {
+            try {
+                const registration = await navigator.serviceWorker.register('/static/js/service-worker.js');
+                console.log('Service Worker registered:', registration);
+                
+                // Request notification permission
+                if ('Notification' in window) {
+                    await Notification.requestPermission();
+                }
+            } catch (error) {
+                console.error('Service Worker registration failed:', error);
+            }
+        }
+    }
+    
+    storeOfflineCheckin(employeeData, failed = false) {
+        const checkin = {
+            id: Date.now(),
+            timestamp: new Date().toISOString(),
+            employee: employeeData,
+            failed: failed,
+            frame: this.currentFrame,
+            location: await this.getLocation()
+        };
+        
+        // Store in IndexedDB
+        this.storeInIndexedDB('offline_checkins', checkin);
+    }
+    
+    async getLocation() {
+        if ('geolocation' in navigator) {
+            return new Promise((resolve) => {
+                navigator.geolocation.getCurrentPosition(
+                    (position) => {
+                        resolve({
+                            lat: position.coords.latitude,
+                            lng: position.coords.longitude,
+                            accuracy: position.coords.accuracy
+                        });
+                    },
+                    () => resolve(null)
+                );
+            });
+        }
+        return null;
+    }
+    
+    async syncOfflineData() {
+        const offlineCheckins = await this.getFromIndexedDB('offline_checkins');
+        
+        for (const checkin of offlineCheckins) {
+            try {
+                // Sync to server
+                await this.syncCheckinToServer(checkin);
+                
+                // Remove from offline storage
+                this.removeFromIndexedDB('offline_checkins', checkin.id);
+            } catch (error) {
+                console.error('Sync failed for checkin:', checkin.id, error);
+            }
+        }
+    }
+    
+    async syncCheckinToServer(checkin) {
+        const formData = new FormData();
+        const blob = this.dataURLtoBlob(checkin.frame);
+        formData.append('frame', blob, 'checkin.jpg');
+        
+        if (checkin.location) {
+            formData.append('location', JSON.stringify(checkin.location));
+        }
+        
+        const response = await fetch('/api/process_frame', {
+            method: 'POST',
+            headers: {
+                'Authorization': `Bearer ${localStorage.getItem('jwt_token')}`
+            },
+            body: formData
+        });
+        
+        return response.json();
+    }
+    
+    pauseCamera() {
+        if (this.stream) {
+            this.stream.getTracks().forEach(track => track.enabled = false);
+        }
+    }
+    
+    resumeCamera() {
+        if (this.stream) {
+            this.stream.getTracks().forEach(track => track.enabled = true);
+        }
+    }
+    
+    adjustCanvasSize() {
+        if (this.video.videoWidth && this.video.videoHeight) {
+            this.canvas.width = this.video.videoWidth;
+            this.canvas.height = this.video.videoHeight;
+        }
+    }
+    
+    updateStatus(message, type) {
+        const statusDiv = document.getElementById('mobileStatus');
+        statusDiv.textContent = message;
+        statusDiv.className = `mobile-status ${type}`;
+    }
+    
+    showLoading(show) {
+        const loadingDiv = document.getElementById('mobileLoading');
+        loadingDiv.style.display = show ? 'block' : 'none';
+    }
+    
+    dataURLtoBlob(dataURL) {
+        const arr = dataURL.split(',');
+        const mime = arr[0].match(/:(.*?);/)[1];
+        const bstr = atob(arr[1]);
+        let n = bstr.length;
+        const u8arr = new Uint8Array(n);
+        
+        while (n--) {
+            u8arr[n] = bstr.charCodeAt(n);
+        }
+        
+        return new Blob([u8arr], { type: mime });
+    }
+    
+    // IndexedDB helpers
+    async storeInIndexedDB(storeName, data) {
+        return new Promise((resolve, reject) => {
+            const request = indexedDB.open('CamCheckMobile', 1);
+            
+            request.onerror = () => reject(request.error);
+            request.onsuccess = () => {
+                const db = request.result;
+                const transaction = db.transaction([storeName], 'readwrite');
+                const store = transaction.objectStore(storeName);
+                store.add(data);
+            };
+            
+            request.onupgradeneeded = (event) => {
+                const db = event.target.result;
+                if (!db.objectStoreNames.contains(storeName)) {
+                    db.createObjectStore(storeName, { keyPath: 'id' });
+                }
+            };
+        });
+    }
+    
+    async getFromIndexedDB(storeName) {
+        return new Promise((resolve, reject) => {
+            const request = indexedDB.open('CamCheckMobile', 1);
+            
+            request.onerror = () => reject(request.error);
+            request.onsuccess = () => {
+                const db = request.result;
+                const transaction = db.transaction([storeName], 'readonly');
+                const store = transaction.objectStore(storeName);
+                const getAllRequest = store.getAll();
+                
+                getAllRequest.onsuccess = () => resolve(getAllRequest.result);
+                getAllRequest.onerror = () => reject(getAllRequest.error);
+            };
+        });
+    }
+    
+    async removeFromIndexedDB(storeName, id) {
+        return new Promise((resolve, reject) => {
+            const request = indexedDB.open('CamCheckMobile', 1);
+            
+            request.onerror = () => reject(request.error);
+            request.onsuccess = () => {
+                const db = request.result;
+                const transaction = db.transaction([storeName], 'readwrite');
+                const store = transaction.objectStore(storeName);
+                store.delete(id);
+            };
+        });
+    }
+    
+    showProfile() {
+        this.updateStatus('👤 Profile page coming soon', 'info');
+    }
+    
+    showSettings() {
+        this.updateStatus('⚙️ Settings page coming soon', 'info');
+    }
+}
+
+// Initialize mobile app
+document.addEventListener('DOMContentLoaded', function() {
+    // Check if mobile
+    const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+    
+    if (isMobile || window.innerWidth <= 768) {
+        window.mobileCamCheck = new MobileCamCheck();
+    }
+});
+</script>
+{% endblock %}

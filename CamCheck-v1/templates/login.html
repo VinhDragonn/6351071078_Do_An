@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block title %}Login - CamCheck{% endblock %}
+
+{% block content %}
+<div class="login-container">
+    <div class="login-card">
+        <h2>CamCheck Login</h2>
+        <p>Đăng nhập để sử dụng hệ thống chấm công.</p>
+
+        <div class="login-field">
+            <label for="username">Username</label>
+            <input id="username" type="text" autocomplete="username" />
+        </div>
+
+        <div class="login-field">
+            <label for="password">Password</label>
+            <input id="password" type="password" autocomplete="current-password" />
+        </div>
+
+        <button id="loginBtn" class="btn btn-primary">Đăng nhập</button>
+        <div id="loginStatus" class="login-status"></div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+async function doLogin() {
+    const username = document.getElementById('username').value.trim();
+    const password = document.getElementById('password').value;
+    const status = document.getElementById('loginStatus');
+
+    if (!username || !password) {
+        status.textContent = 'Vui lòng nhập username/password';
+        status.style.color = 'red';
+        return;
+    }
+
+    const btn = document.getElementById('loginBtn');
+    btn.disabled = true;
+    btn.textContent = 'Đang đăng nhập...';
+
+    try {
+        const res = await fetch('/api/login', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({username, password})
+        });
+        const data = await res.json();
+        if (!data.success) {
+            status.textContent = data.message || 'Đăng nhập thất bại';
+            status.style.color = 'red';
+            return;
+        }
+        status.textContent = 'Đăng nhập thành công, đang chuyển trang...';
+        status.style.color = '#1faa00';
+        window.location.href = '/';
+    } catch (e) {
+        status.textContent = 'Lỗi kết nối';
+        status.style.color = 'red';
+    } finally {
+        btn.disabled = false;
+        btn.textContent = 'Đăng nhập';
+    }
+}
+
+document.getElementById('loginBtn').addEventListener('click', doLogin);
+document.getElementById('password').addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') doLogin();
+});
+</script>
+{% endblock %}

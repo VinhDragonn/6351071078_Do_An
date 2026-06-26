@@ -1,0 +1,454 @@
+{% extends "base.html" %}
+
+{% block title %}KPI Dashboard - NIDEC{% endblock %}
+
+{% block back_btn %}
+    <a href="/" class="header-back-btn">&#9664;</a>
+{% endblock %}
+
+{% block content %}
+<div class="kpi-container">
+    <div class="kpi-filter-bar">
+        <div class="kpi-filter-item">
+            <label for="kpiFromDate">Từ ngày</label>Số nhân viên vi phạm
+            <input type="date" id="kpiFromDate">
+        </div>
+        <div class="kpi-filter-item">
+            <label for="kpiToDate">Đến ngày</label>
+            <input type="date" id="kpiToDate">
+        </div>
+        <div class="kpi-filter-item">
+            <label for="kpiSection">Phòng ban</label>
+            <select id="kpiSection">
+                <option value="">Tất cả</option>
+            </select>
+        </div>
+        <div class="kpi-filter-item">
+            <label for="kpiPeriod">Chu kỳ đúng giờ</label>
+            <select id="kpiPeriod">
+                <option value="day">Ngày</option>
+                <option value="week">Tuần</option>
+                <option value="month">Tháng</option>
+            </select>
+        </div>
+        <div class="kpi-filter-item">
+            <label for="kpiEmpCode">Mã nhân viên</label>
+            <input type="text" id="kpiEmpCode" placeholder="Nhập mã nhân viên">
+        </div>
+        <div class="kpi-filter-item kpi-filter-button">
+            <button class="btn btn-primary" id="kpiRefreshBtn">Làm mới KPI</button>
+        </div>
+        <div class="kpi-filter-item kpi-filter-button">
+            <button class="btn btn-primary" id="exportXlsxBtn">Export Excel</button>
+        </div>
+        <div class="kpi-filter-item kpi-filter-button">
+            <button class="btn btn-primary" id="exportPdfBtn">Export PDF</button>
+        </div>
+    </div>
+
+    <div class="kpi-summary-grid">
+        <div class="kpi-card">
+            <div class="kpi-card-title">Tổng lượt check-in</div>
+            <div class="kpi-card-value" id="kpiTotalCheckins">0</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-card-title">Tỷ lệ đúng giờ ca 7h - 17h</div>
+            <div class="kpi-card-value" id="kpiOnTimeRate">0%</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-card-title">Số nhân viên phạm vi</div>
+            <div class="kpi-card-value" id="kpiEmployeeCount">0</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-card-title">Mã nhân viên</div>
+            <div class="kpi-card-value" id="kpiEmployeeCode">Tất cả</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-card-title">Họ tên</div>
+            <div class="kpi-card-value" id="kpiEmployeeName">Tất cả</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-card-title">Phòng ban</div>
+            <div class="kpi-card-value" id="kpiEmployeeSection">Tất cả</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-card-title">Ngày công đủ</div>
+            <div class="kpi-card-value" id="kpiAttendanceDays">0</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-card-title">Đi trễ</div>
+            <div class="kpi-card-value" id="kpiLateDays">0</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-card-title">Về sớm</div>
+            <div class="kpi-card-value" id="kpiEarlyLeaveDays">0</div>
+        </div>
+    </div>
+
+    <div class="kpi-charts-grid">
+        <div class="kpi-chart-card">
+            <h3>Tỷ lệ đúng giờ ca 7h - 17h theo chu kỳ</h3>
+            <div class="kpi-chart-box">
+                <canvas id="onTimeRateChart"></canvas>
+            </div>
+        </div>
+        <div class="kpi-chart-card">
+            <h3>Tỷ lệ chuyên cần theo tháng</h3>
+            <div class="kpi-chart-box">
+                <canvas id="monthlyAttendanceChart"></canvas>
+            </div>
+        </div>
+        <div class="kpi-chart-card full-width">
+            <h3>Xu hướng check-in theo khung giờ</h3>
+            <div class="kpi-chart-box kpi-chart-box-wide">
+                <canvas id="hourlyTrendChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="kpi-tables-grid">
+        <div class="kpi-table-card">
+            <h3>Top check-in theo nhân viên</h3>
+            <div class="kpi-table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Emp.Code</th>
+                            <th>Họ tên</th>
+                            <th>Phòng ban</th>
+                            <th>Số lượt</th>
+                            <th>Đúng giờ</th>
+                            <th>Đi trễ</th>
+                            <th>Về sớm</th>
+                        </tr>
+                    </thead>
+                    <tbody id="topEmployeeTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="kpi-table-card">
+            <h3>Check-in theo phòng ban</h3>
+            <div class="kpi-table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Phòng ban</th>
+                            <th>Số lượt</th>
+                        </tr>
+                    </thead>
+                    <tbody id="sectionTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="kpi-table-card full-width">
+            <h3>Top đi trễ nhiều nhất</h3>
+            <div class="kpi-table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Emp.Code</th>
+                            <th>Họ tên</th>
+                            <th>Phòng ban</th>
+                            <th>Ngày trễ</th>
+                            <th>Tổng ngày có scan</th>
+                            <th>Tỷ lệ trễ</th>
+                        </tr>
+                    </thead>
+                    <tbody id="lateEmployeeTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="kpi-table-card full-width">
+            <h3>Top về sớm nhiều nhất</h3>
+            <div class="kpi-table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Emp.Code</th>
+                            <th>Họ tên</th>
+                            <th>Phòng ban</th>
+                            <th>Ngày về sớm</th>
+                            <th>Tổng ngày có scan</th>
+                            <th>Tỷ lệ về sớm</th>
+                        </tr>
+                    </thead>
+                    <tbody id="earlyLeaveEmployeeTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+let onTimeRateChart = null;
+let monthlyAttendanceChart = null;
+let hourlyTrendChart = null;
+
+function formatNumber(value) {
+    return new Intl.NumberFormat('vi-VN').format(value || 0);
+}
+
+function setSummary(summary) {
+    document.getElementById('kpiTotalCheckins').textContent = formatNumber(summary.total_checkins);
+    document.getElementById('kpiEmployeeCount').textContent = formatNumber(summary.employee_count);
+    document.getElementById('kpiAttendanceDays').textContent = formatNumber(summary.attendance_days);
+    document.getElementById('kpiOnTimeRate').textContent = `${summary.on_time_rate || 0}%`;
+    document.getElementById('kpiLateDays').textContent = formatNumber(summary.late_days);
+    document.getElementById('kpiEarlyLeaveDays').textContent = formatNumber(summary.early_leave_days);
+
+    const employee = summary.employee || {};
+    document.getElementById('kpiEmployeeCode').textContent = employee.employee_code || 'Tất cả';
+    document.getElementById('kpiEmployeeName').textContent = employee.full_name || 'Tất cả';
+    document.getElementById('kpiEmployeeSection').textContent = employee.section || 'Tất cả';
+}
+
+function renderTableRows(tableBodyId, rowsHtml) {
+    const body = document.getElementById(tableBodyId);
+    body.innerHTML = rowsHtml || '<tr><td colspan="6" style="text-align:center;">Không có dữ liệu</td></tr>';
+}
+
+function renderTopEmployeeTable(items) {
+    if (!items || items.length === 0) {
+        renderTableRows('topEmployeeTableBody', '<tr><td colspan="7" style="text-align:center;">Không có dữ liệu</td></tr>');
+        return;
+    }
+    const rows = items.map(item => `
+        <tr>
+            <td>${item.employee_code}</td>
+            <td>${item.full_name}</td>
+            <td>${item.section}</td>
+            <td>${formatNumber(item.checkin_count)}</td>
+            <td>${formatNumber(item.on_time_days)}</td>
+            <td>${formatNumber(item.late_days)}</td>
+            <td>${formatNumber(item.early_leave_days)}</td>
+        </tr>
+    `).join('');
+    renderTableRows('topEmployeeTableBody', rows);
+}
+
+function renderSectionTable(items) {
+    if (!items || items.length === 0) {
+        renderTableRows('sectionTableBody', '<tr><td colspan="2" style="text-align:center;">Không có dữ liệu</td></tr>');
+        return;
+    }
+    const rows = items.map(item => `
+        <tr>
+            <td>${item.section}</td>
+            <td>${formatNumber(item.checkin_count)}</td>
+        </tr>
+    `).join('');
+    renderTableRows('sectionTableBody', rows);
+}
+
+function renderLateTable(items) {
+    if (!items || items.length === 0) {
+        renderTableRows('lateEmployeeTableBody', '<tr><td colspan="6" style="text-align:center;">Không có dữ liệu</td></tr>');
+        return;
+    }
+    const rows = items.map(item => `
+        <tr>
+            <td>${item.employee_code}</td>
+            <td>${item.full_name}</td>
+            <td>${item.section}</td>
+            <td>${formatNumber(item.late_days)}</td>
+            <td>${formatNumber(item.total_days)}</td>
+            <td>${item.late_rate}%</td>
+        </tr>
+    `).join('');
+    renderTableRows('lateEmployeeTableBody', rows);
+}
+
+function renderEarlyLeaveTable(items) {
+    if (!items || items.length === 0) {
+        renderTableRows('earlyLeaveEmployeeTableBody', '<tr><td colspan="6" style="text-align:center;">Không có dữ liệu</td></tr>');
+        return;
+    }
+    const rows = items.map(item => `
+        <tr>
+            <td>${item.employee_code}</td>
+            <td>${item.full_name}</td>
+            <td>${item.section}</td>
+            <td>${formatNumber(item.early_leave_days)}</td>
+            <td>${formatNumber(item.total_days)}</td>
+            <td>${item.early_leave_rate}%</td>
+        </tr>
+    `).join('');
+    renderTableRows('earlyLeaveEmployeeTableBody', rows);
+}
+
+function createOrUpdateChart(currentChart, canvasId, chartType, labels, values, color, labelName) {
+    if (currentChart) {
+        currentChart.destroy();
+    }
+    const ctx = document.getElementById(canvasId).getContext('2d');
+    return new Chart(ctx, {
+        type: chartType,
+        data: {
+            labels,
+            datasets: [{
+                label: labelName,
+                data: values,
+                borderColor: color,
+                backgroundColor: chartType === 'line' ? 'rgba(31, 170, 0, 0.15)' : 'rgba(31, 170, 0, 0.6)',
+                borderWidth: 2,
+                tension: 0.25,
+                fill: chartType === 'line'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+}
+
+function populateSectionFilter(sections, selectedSection) {
+    const select = document.getElementById('kpiSection');
+    const current = selectedSection || '';
+    const options = ['<option value="">Tất cả</option>'];
+    (sections || []).forEach(section => {
+        const selected = section === current ? 'selected' : '';
+        options.push(`<option value="${section}" ${selected}>${section}</option>`);
+    });
+    select.innerHTML = options.join('');
+}
+
+async function loadKpi() {
+    const btn = document.getElementById('kpiRefreshBtn');
+    btn.disabled = true;
+    btn.textContent = 'Đang tải...';
+
+    try {
+        const payload = {
+            from_date: document.getElementById('kpiFromDate').value,
+            to_date: document.getElementById('kpiToDate').value,
+            section: document.getElementById('kpiSection').value,
+            period: document.getElementById('kpiPeriod').value,
+            emp_code: document.getElementById('kpiEmpCode').value.trim()
+        };
+
+        const response = await fetch('/api/kpi_summary', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+        const data = await response.json();
+
+        if (!data.success) {
+            alert(data.message || 'Không thể tải dữ liệu KPI');
+            return;
+        }
+
+        document.getElementById('kpiFromDate').value = data.filters.from_date;
+        document.getElementById('kpiToDate').value = data.filters.to_date;
+        document.getElementById('kpiPeriod').value = data.filters.period;
+        document.getElementById('kpiEmpCode').value = data.filters.emp_code || '';
+
+        populateSectionFilter(data.filters.sections, data.filters.section);
+        setSummary(data.summary);
+
+        onTimeRateChart = createOrUpdateChart(
+            onTimeRateChart,
+            'onTimeRateChart',
+            'line',
+            data.charts.on_time_rate.labels,
+            data.charts.on_time_rate.values,
+            '#1faa00',
+            'Tỷ lệ đúng giờ (%)'
+        );
+
+        monthlyAttendanceChart = createOrUpdateChart(
+            monthlyAttendanceChart,
+            'monthlyAttendanceChart',
+            'bar',
+            data.charts.monthly_attendance_rate.labels,
+            data.charts.monthly_attendance_rate.values,
+            '#0d9488',
+            'Tỷ lệ chuyên cần (%)'
+        );
+
+        hourlyTrendChart = createOrUpdateChart(
+            hourlyTrendChart,
+            'hourlyTrendChart',
+            'bar',
+            data.charts.hourly_trend.labels,
+            data.charts.hourly_trend.values,
+            '#2563eb',
+            'Số lượt check-in'
+        );
+
+        renderTopEmployeeTable(data.tables.top_checkins_by_employee);
+        renderSectionTable(data.tables.checkins_by_section);
+        renderLateTable(data.tables.top_late_employees);
+        renderEarlyLeaveTable(data.tables.top_early_leave_employees);
+    } catch (error) {
+        alert('Lỗi kết nối khi tải KPI');
+    } finally {
+        btn.disabled = false;
+        btn.textContent = 'Làm mới KPI';
+    }
+}
+
+async function exportKpi(format) {
+    const payload = {
+        from_date: document.getElementById('kpiFromDate').value,
+        to_date: document.getElementById('kpiToDate').value,
+        section: document.getElementById('kpiSection').value,
+        period: document.getElementById('kpiPeriod').value,
+        emp_code: document.getElementById('kpiEmpCode').value.trim(),
+        format
+    };
+
+    const response = await fetch('/api/kpi_export', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+    });
+
+    if (!response.ok) {
+        let message = 'Export thất bại';
+        try {
+            const data = await response.json();
+            message = data.message || message;
+        } catch (e) {}
+        alert(message);
+        return;
+    }
+
+    const blob = await response.blob();
+    const disposition = response.headers.get('content-disposition') || '';
+    const matched = disposition.match(/filename=([^;]+)/i);
+    const filename = matched ? matched[1].replace(/"/g, '') : `kpi_report.${format}`;
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    window.URL.revokeObjectURL(url);
+}
+
+document.getElementById('kpiRefreshBtn').addEventListener('click', loadKpi);
+document.getElementById('exportXlsxBtn').addEventListener('click', () => exportKpi('xlsx'));
+document.getElementById('exportPdfBtn').addEventListener('click', () => exportKpi('pdf'));
+
+window.onload = function() {
+    loadKpi();
+};
+</script>
+{% endblock %}

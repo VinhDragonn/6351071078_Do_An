@@ -1,0 +1,811 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background-color: #e6e6e6;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 20px;
+}
+
+.container {
+    width: 100%;
+    max-width: 1400px;
+    height: 95vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.card {
+    background: white;
+    border: 6px solid #1faa00;
+    border-radius: 60px;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.header {
+    padding: 30px 60px;
+    text-align: center;
+}
+
+.header h1 {
+    color: #1faa00;
+    font-size: 32px;
+    font-weight: bold;
+}
+
+.header-line {
+    height: 5px;
+    background: #1faa00;
+    margin-top: 15px;
+}
+
+.content {
+    flex: 1;
+    padding: 20px 60px;
+    overflow-y: auto;
+}
+
+/* Home Page Styles */
+.home-container {
+    display: grid;
+    grid-template-columns: 80px 1fr 1.5fr;
+    gap: 40px;
+    height: 100%;
+    align-items: center;
+}
+
+.menu-container {
+    position: relative;
+    width: 60px;
+    height: 60px;
+    margin-bottom: 20px;
+}
+
+.menu-btn {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background-color: #1faa00;
+    border: none;
+    color: white;
+    font-size: 22px;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+    position: relative;
+    z-index: 1000;
+}
+
+.menu-btn:hover {
+    background: #25d400;
+}
+
+.radial-menu {
+    position: absolute;
+    top: calc(100% + 10px);
+    left: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    opacity: 0;
+    visibility: hidden;
+    transform: translate(-50%, -8px);
+    transition: all 0.2s ease;
+    z-index: 999;
+}
+
+.menu-container.open .radial-menu {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(-50%, 0);
+}
+
+.radial-btn {
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+    background-color: white;
+    color: #1faa00;
+    border: 2px solid #1faa00;
+    font-size: 20px;
+    font-weight: bold;
+    cursor: pointer;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: all 0.2s ease;
+    padding: 0;
+}
+
+.radial-btn:hover {
+    background: #ecffe7;
+    transform: scale(1.1);
+}
+
+.left-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+}
+
+.form-group {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.form-group label {
+    color: #1faa00;
+    font-size: 22px;
+    font-weight: bold;
+    min-width: 120px;
+}
+
+.form-group input {
+    flex: 1;
+    font-size: 22px;
+    padding: 10px 15px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+}
+
+.status-message {
+    font-size: 20px;
+    font-weight: bold;
+    color: gray;
+    text-align: center;
+    padding: 10px;
+}
+
+.mode-display {
+    font-size: 24px;
+    font-weight: bold;
+    color: #1faa00;
+    text-align: center;
+}
+
+.camera-panel {
+    border: 3px solid #1faa00;
+    background: black;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100%;
+    max-height: 600px;
+}
+
+.camera-panel canvas {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+}
+
+/* Add User Page Styles */
+.add-user-container {
+    display: flex;
+    justify-content: center;
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+    margin-top: 20px;
+    height: 100%;
+    align-items: flex-start;
+    padding-top: 20px;
+}
+
+.back-btn {
+    width: 60px;
+    height: 60px;
+    border: none;
+    background: none;
+    color: #1faa00;
+    font-size: 40px;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.back-btn:hover {
+    color: #25d400;
+    transform: scale(1.1);
+}
+
+.form-container {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    margin-top: 0;
+}
+
+.error-message {
+    color: red;
+    font-size: 11px;
+    min-height: 16px;
+    margin-top: 2px;
+}
+
+.button-group {
+    display: flex;
+    gap: 50px;
+    margin-top: 20px;
+    justify-content: center;
+}
+
+.btn {
+    padding: 12px 40px;
+    font-size: 18px;
+    font-weight: bold;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.btn-primary {
+    background: #1faa00;
+    color: white;
+}
+
+.btn-primary:hover {
+    background: #25d400;
+}
+
+.btn-danger {
+    background: gray;
+    color: white;
+}
+
+.btn-danger:not(:disabled):hover {
+    background: darkred;
+}
+
+.capture-status {
+    text-align: center;
+    font-size: 13px;
+    font-weight: bold;
+    color: gray;
+    margin-top: 10px;
+}
+
+.camera-container {
+    border: 3px solid #1faa00;
+    background: black;
+    width: 350px;
+    height: 350px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-top: 20px;
+    position: relative; /* <-- THÊM DÒNG NÀY */
+    overflow: hidden;
+    margin-top: 0;
+}
+
+.camera-container canvas {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+}
+
+/* Search User Page Styles */
+.search-container {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.search-header {
+    display: flex;
+    align-items: center;
+    gap: 30px;
+    margin-bottom: 20px;
+}
+
+.search-form {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    flex: 1;
+}
+
+.search-group {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.search-group label {
+    color: #1faa00;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.search-group input {
+    font-size: 14px;
+    padding: 6px 10px;
+    border: 1px solid #ccc;
+    border-radius: 3px;
+}
+
+.table-container {
+    flex: 1;
+    overflow-y: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+thead {
+    background: #1faa00;
+    color: white;
+    position: sticky;
+    top: 0;
+}
+
+th, td {
+    padding: 12px;
+    text-align: left;
+    border: 1px solid #ddd;
+}
+
+tbody tr:hover {
+    background: #f5f5f5;
+}
+
+/* Static Electricity Page Styles */
+.static-electricity-container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+    height: 100%;
+    align-items: center;
+}
+
+.static-form {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+}
+
+.form-group-static {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.form-group-static label {
+    color: #1faa00;
+    font-size: 22px;
+    font-weight: bold;
+}
+
+.form-group-static input {
+    font-size: 22px;
+    padding: 10px 15px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    width: 300px;
+}
+.form-group {
+    margin-bottom: 15px;
+}
+.static-result {
+    display: flex;
+    justify-content: flex-start;
+    padding-left: 40px;
+}
+
+.result-box {
+    width: 250px;
+    height: 250px;
+    border: 3px solid #1faa00;
+    background: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 10px;
+    transition: all 0.3s;
+}
+
+#resultText {
+    font-size: 24px;
+    font-weight: bold;
+    text-align: center;
+    color: gray;
+}
+
+/* Modal Styles */
+.modal {
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.4);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.modal-content {
+    background: white;
+    padding: 30px;
+    border-radius: 10px;
+    min-width: 400px;
+}
+
+.modal-content h2 {
+    color: #1faa00;
+    margin-bottom: 20px;
+}
+
+.date-picker-container {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.date-picker-container label {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: bold;
+}
+
+.date-picker-container input {
+    width: 100%;
+    padding: 8px;
+    font-size: 14px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+}
+
+.close {
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+    color: #aaa;
+}
+
+.close:hover {
+    color: black;
+}
+
+/* Responsive Design */
+@media (max-width: 1200px) {
+    .home-container,
+    .add-user-container,
+    .static-electricity-container {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+    
+    .camera-panel,
+    .camera-container {
+        max-height: 400px;
+    }
+}
+/* --- Căn chỉnh Tiêu đề và Nút Back --- */
+.header-title {
+    display: flex;
+    align-items: center;
+    justify-content: center; /* Giữ cho chữ h1 luôn ở chính giữa */
+    position: relative; /* Làm gốc tọa độ để neo nút back */
+}
+
+.header-actions {
+    position: absolute;
+    right: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.header-user {
+    color: #1f5f16;
+    font-size: 12px;
+    font-weight: bold;
+    background: #ecffe7;
+    border: 1px solid #bde4b3;
+    border-radius: 20px;
+    padding: 6px 10px;
+}
+
+.header-link-btn {
+    text-decoration: none;
+    background: #1faa00;
+    color: white;
+    font-size: 12px;
+    border-radius: 4px;
+    padding: 6px 10px;
+}
+
+.header-link-btn.danger {
+    background: #c73030;
+}
+
+.header-back-btn {
+    position: absolute;
+    left: 0; /* Ép nút back nằm sát lề trái của vùng title */
+    color: #1faa00; /* Dùng màu xanh chủ đạo của hệ thống */
+    font-size: 32px; /* Kích thước bằng với thẻ h1 */
+    text-decoration: none;
+    transition: all 0.3s;
+    cursor: pointer;
+    z-index: 20;
+    padding: 4px 6px;
+}
+
+.header-back-btn:hover {
+    color: #25d400; /* Sáng lên khi hover giống nút menu-btn */
+    transform: scale(1.1); /* Phóng to nhẹ tạo cảm giác tương tác */
+}
+/* --- Khung định vị khuôn mặt --- */
+.face-guide {
+    position: absolute;
+    width: 200px;
+    height: 260px;
+    border: 3px dashed red;
+    border-radius: 50%;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.5); /* Làm tối xung quanh */
+    transition: all 0.3s ease;
+}
+
+.face-guide.good {
+    border-color: #25d400; /* Chuyển xanh khi mặt chuẩn */
+    border-style: solid;
+    box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.2);
+}
+
+.live-status {
+    position: absolute;
+    bottom: 15px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(0,0,0,0.8);
+    color: white;
+    padding: 8px 15px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: bold;
+    white-space: nowrap;
+    z-index: 10;
+}
+
+.login-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100%;
+}
+
+.login-card {
+    width: min(420px, 100%);
+    border: 1px solid #d3eacb;
+    border-radius: 12px;
+    padding: 22px;
+    background: #f9fff7;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.login-card h2 {
+    color: #1f5f16;
+}
+
+.login-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.login-field input {
+    border: 1px solid #bde4b3;
+    border-radius: 6px;
+    padding: 10px;
+    font-size: 14px;
+}
+
+.login-field select {
+    border: 1px solid #bde4b3;
+    border-radius: 6px;
+    padding: 10px;
+    font-size: 14px;
+}
+
+.login-status {
+    min-height: 18px;
+    font-size: 13px;
+}
+
+.api-docs-container {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.api-docs-container h2 {
+    color: #1f5f16;
+}
+
+.global-notifications {
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-width: 320px;
+}
+
+.global-notification-item {
+    background: #123c0b;
+    color: white;
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 12px;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);
+}
+
+/* KPI Dashboard */
+.kpi-container {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding-bottom: 12px;
+}
+
+.kpi-filter-bar {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(120px, 1fr));
+    gap: 10px;
+    align-items: end;
+    background: #f6fff3;
+    border: 1px solid #cdecc4;
+    border-radius: 10px;
+    padding: 12px;
+}
+
+.kpi-filter-item {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.kpi-filter-item label {
+    font-size: 12px;
+    font-weight: bold;
+    color: #0f6b00;
+}
+
+.kpi-filter-item input,
+.kpi-filter-item select {
+    border: 1px solid #b7dcb0;
+    border-radius: 6px;
+    padding: 8px;
+    font-size: 14px;
+}
+
+.kpi-filter-button {
+    justify-content: flex-end;
+}
+
+.kpi-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+}
+
+.kpi-card {
+    border: 1px solid #d9e8d5;
+    border-radius: 10px;
+    padding: 14px;
+    background: white;
+}
+
+.kpi-card-title {
+    color: #3a4d36;
+    font-size: 13px;
+    margin-bottom: 8px;
+}
+
+.kpi-card-value {
+    font-size: 30px;
+    font-weight: 700;
+    color: #1faa00;
+}
+
+.kpi-charts-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+}
+
+.kpi-chart-card,
+.kpi-table-card {
+    border: 1px solid #d9e8d5;
+    border-radius: 10px;
+    padding: 10px;
+    background: white;
+}
+
+.kpi-chart-card h3,
+.kpi-table-card h3 {
+    color: #1f5f16;
+    font-size: 14px;
+    margin-bottom: 8px;
+}
+
+.kpi-chart-box {
+    position: relative;
+    height: 280px;
+    max-height: 280px;
+    width: 100%;
+    overflow: hidden;
+}
+
+.kpi-chart-box-wide {
+    height: 320px;
+    max-height: 320px;
+}
+
+.kpi-chart-box canvas {
+    width: 100% !important;
+    height: 100% !important;
+}
+
+.kpi-table-wrapper {
+    overflow-x: auto;
+}
+
+.kpi-tables-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.full-width {
+    grid-column: 1 / -1;
+}
+
+@media (max-width: 1200px) {
+    .kpi-filter-bar {
+        grid-template-columns: repeat(2, minmax(120px, 1fr));
+    }
+
+    .kpi-summary-grid,
+    .kpi-charts-grid,
+    .kpi-tables-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .kpi-chart-box,
+    .kpi-chart-box-wide {
+        height: 240px;
+        max-height: 240px;
+    }
+
+    .kpi-card-value {
+        font-size: 26px;
+    }
+}

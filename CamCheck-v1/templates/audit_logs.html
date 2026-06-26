@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block title %}Audit Logs - CamCheck{% endblock %}
+
+{% block back_btn %}
+    <a href="/" class="header-back-btn">&#9664;</a>
+{% endblock %}
+
+{% block content %}
+<div class="api-docs-container">
+    <h2>Audit Logs</h2>
+
+    <div class="search-form" style="margin-bottom: 12px;">
+        <div class="search-group">
+            <label>Username</label>
+            <input id="auditUsername" type="text" placeholder="lọc theo username">
+        </div>
+        <div class="search-group">
+            <label>Action</label>
+            <input id="auditAction" type="text" placeholder="lọc theo action">
+        </div>
+        <button id="refreshAuditBtn" class="btn btn-primary">Làm mới</button>
+    </div>
+
+    <div class="table-container" style="max-height: 70vh; overflow-y: auto;">
+        <table>
+            <thead>
+                <tr>
+                    <th>Time</th>
+                    <th>User</th>
+                    <th>Role</th>
+                    <th>Action</th>
+                    <th>Status</th>
+                    <th>Method</th>
+                    <th>Path</th>
+                    <th>IP</th>
+                    <th>Details</th>
+                </tr>
+            </thead>
+            <tbody id="auditTableBody"></tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+async function loadAuditLogs() {
+    const username = document.getElementById('auditUsername').value.trim();
+    const action = document.getElementById('auditAction').value.trim();
+
+    const params = new URLSearchParams({limit: '300'});
+    if (username) params.append('username', username);
+    if (action) params.append('action', action);
+
+    const res = await fetch(`/api/audit_logs?${params.toString()}`);
+    const data = await res.json();
+
+    const body = document.getElementById('auditTableBody');
+    body.innerHTML = '';
+
+    if (!data.success || !data.data || data.data.length === 0) {
+        body.innerHTML = '<tr><td colspan="9" style="text-align:center;">Không có dữ liệu</td></tr>';
+        return;
+    }
+
+    data.data.forEach(item => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+            <td>${item.created_at}</td>
+            <td>${item.username}</td>
+            <td>${item.role}</td>
+            <td>${item.action}</td>
+            <td>${item.status}</td>
+            <td>${item.method}</td>
+            <td>${item.path}</td>
+            <td>${item.client_ip}</td>
+            <td>${item.details}</td>
+        `;
+        body.appendChild(tr);
+    });
+}
+
+document.getElementById('refreshAuditBtn').addEventListener('click', loadAuditLogs);
+window.onload = loadAuditLogs;
+</script>
+{% endblock %}

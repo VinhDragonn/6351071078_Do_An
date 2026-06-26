@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+
+{% block title %}Chatbot chấm công - CamCheck{% endblock %}
+
+{% block back_btn %}<button class="back-btn" onclick="window.location.href='/'">←</button>{% endblock %}
+
+{% block content %}
+<div class="chatbot-page">
+    <div class="chatbot-header">
+        <div>
+            <h2>🤖 Chatbot chấm công PRO</h2>
+            <p>Phân tích câu hỏi theo <b>nhân viên</b>, <b>thời gian</b>, <b>bộ phận</b> và <b>KPI</b>.</p>
+        </div>
+        <span class="chatbot-badge">Rule-based NLP + Intent nghiệp vụ</span>
+    </div>
+
+    <div class="chatbot-suggestions">
+        <button type="button" onclick="askSuggestion('Hôm nay ai vắng?')">Hôm nay ai vắng?</button>
+        <button type="button" onclick="askSuggestion('Hôm nay ai đi trễ?')">Ai đi trễ hôm nay?</button>
+        <button type="button" onclick="askSuggestion('Tuần này bộ phận WH ai về sớm?')">WH tuần này về sớm</button>
+        <button type="button" onclick="askSuggestion('Tháng này đi trễ bao nhiêu, về sớm bao nhiêu?')">Tháng này trễ/về sớm</button>
+        <button type="button" onclick="askSuggestion('Top đi trễ tháng này là ai?')">Top đi trễ</button>
+        <button type="button" onclick="askSuggestion('Nguyễn Long Vinh có đi trễ không?')">Hỏi theo tên</button>
+        <button type="button" onclick="askSuggestion('0121002581 từ 01/06 đến 10/06 có vắng không?')">Theo mã + khoảng ngày</button>
+    </div>
+
+    <div id="chatMessages" class="chatbot-messages">
+        <div class="bot-msg">
+            <div class="msg-text">Chào bạn, mình có thể trả lời các câu như: “hôm nay ai vắng”, “hôm nay ai đi trễ”, “tháng này đi trễ bao nhiêu”, “Nguyễn Long Vinh có đi trễ không”, hoặc “0121002581 từ 01/06 đến 10/06 có vắng không”.</div>
+        </div>
+    </div>
+
+    <form id="chatForm" class="chatbot-input-row">
+        <input id="chatInput" type="text" autocomplete="off" placeholder="Nhập câu hỏi... ví dụ: Tuần này bộ phận WH ai về sớm?">
+        <button type="submit">Gửi</button>
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.chatbot-page { max-width: 980px; margin: 0 auto; }
+.chatbot-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 16px; }
+.chatbot-header h2 { margin: 0 0 6px 0; }
+.chatbot-header p { margin: 0; opacity: 0.82; }
+.chatbot-badge { border: 1px solid #d6e7ff; background: #f3f8ff; color: #24527a; border-radius: 999px; padding: 7px 11px; font-size: 13px; white-space: nowrap; }
+.chatbot-suggestions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.chatbot-suggestions button { border: 1px solid #ddd; border-radius: 999px; padding: 8px 12px; cursor: pointer; background: #fff; transition: 0.15s; }
+.chatbot-suggestions button:hover { transform: translateY(-1px); box-shadow: 0 3px 10px rgba(0,0,0,0.08); }
+.chatbot-messages { height: 470px; overflow-y: auto; border: 1px solid #ddd; border-radius: 14px; padding: 14px; background: linear-gradient(180deg, #fafafa, #f6f7fb); }
+.user-msg, .bot-msg { white-space: pre-wrap; max-width: 82%; margin-bottom: 10px; padding: 10px 12px; border-radius: 14px; line-height: 1.45; box-shadow: 0 1px 4px rgba(0,0,0,0.04); }
+.user-msg { margin-left: auto; background: #dff0ff; border: 1px solid #cce5ff; }
+.bot-msg { margin-right: auto; background: #fff; border: 1px solid #eee; }
+.msg-text { white-space: pre-wrap; }
+.meta-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; padding-top: 8px; border-top: 1px dashed #e5e5e5; }
+.meta-chip { font-size: 12px; border-radius: 999px; padding: 4px 8px; background: #f4f4f4; color: #555; }
+.meta-chip.good { background: #eef8ef; color: #287a35; }
+.chatbot-input-row { display: flex; gap: 10px; margin-top: 12px; }
+.chatbot-input-row input { flex: 1; padding: 12px; border: 1px solid #ccc; border-radius: 12px; }
+.chatbot-input-row button { padding: 12px 18px; border: none; border-radius: 12px; cursor: pointer; background: #222; color: #fff; }
+@media (max-width: 720px) {
+    .chatbot-header { flex-direction: column; }
+    .chatbot-badge { white-space: normal; }
+    .user-msg, .bot-msg { max-width: 95%; }
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const chatForm = document.getElementById('chatForm');
+const chatInput = document.getElementById('chatInput');
+const chatMessages = document.getElementById('chatMessages');
+
+function humanIntent(intent) {
+    const map = {
+        help: 'hướng dẫn',
+        employee_detail: 'hỏi theo nhân viên',
+        absence_query: 'truy vấn vắng',
+        kpi_query: 'truy vấn KPI',
+        unknown: 'chưa rõ'
+    };
+    return map[intent] || intent || 'chưa rõ';
+}
+
+function appendMessage(text, type, meta) {
+    const div = document.createElement('div');
+    div.className = type === 'user' ? 'user-msg' : 'bot-msg';
+
+    const content = document.createElement('div');
+    content.className = 'msg-text';
+    content.textContent = text;
+    div.appendChild(content);
+
+    if (type === 'bot' && meta) {
+        const metaRow = document.createElement('div');
+        metaRow.className = 'meta-row';
+
+        const chips = [];
+        if (meta.intent) chips.push(['Intent: ' + humanIntent(meta.intent), 'good']);
+        if (meta.confidence !== undefined) chips.push(['Độ chắc: ' + Math.round(meta.confidence * 100) + '%', '']);
+        if (meta.time) chips.push(['Thời gian: ' + meta.time, '']);
+        if (meta.section) chips.push(['Bộ phận: ' + meta.section, '']);
+        if (meta.employee) chips.push(['NV: ' + meta.employee.employee_code + ' - ' + meta.employee.full_name, '']);
+        if (meta.metrics && meta.metrics.length) chips.push(['KPI: ' + meta.metrics.join(', '), '']);
+
+        chips.forEach(([label, cls]) => {
+            const chip = document.createElement('span');
+            chip.className = 'meta-chip ' + cls;
+            chip.textContent = label;
+            metaRow.appendChild(chip);
+        });
+
+        if (chips.length) div.appendChild(metaRow);
+    }
+
+    chatMessages.appendChild(div);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+    return div;
+}
+
+async function sendQuestion(question) {
+    const text = (question || chatInput.value || '').trim();
+    if (!text) return;
+
+    appendMessage(text, 'user');
+    chatInput.value = '';
+    const loadingNode = appendMessage('Đang phân tích câu hỏi và kiểm tra dữ liệu...', 'bot');
+
+    try {
+        const res = await fetch('/api/chatbot', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ message: text })
+        });
+        const data = await res.json();
+        loadingNode.remove();
+        appendMessage(data.success ? data.answer : (data.message || 'Không trả lời được câu hỏi này.'), 'bot', data.meta);
+    } catch (err) {
+        loadingNode.remove();
+        appendMessage('Lỗi kết nối chatbot: ' + err.message, 'bot');
+    }
+}
+
+function askSuggestion(text) {
+    sendQuestion(text);
+}
+
+chatForm.addEventListener('submit', function(e) {
+    e.preventDefault();
+    sendQuestion();
+});
+</script>
+{% endblock %}

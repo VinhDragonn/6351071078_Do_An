@@ -1,0 +1,99 @@
+[2026-03-13 10:54:51] Port 5000 is already listening. Skip starting new Flask process.
+[2026-03-13 10:54:59] HAKKO started.
+[2026-03-13 10:55:04] Chrome kiosk launched.
+[2026-03-13 10:55:30] Flask server starting (PID: 3384)
+[2026-03-13 10:55:38] HAKKO started.
+[2026-03-13 10:55:43] Chrome kiosk launched.
+[2026-03-13 11:01:12] Flask server starting (PID: 5980)
+[2026-03-13 11:01:20] HAKKO started.
+[2026-03-13 11:01:26] Chrome kiosk launched.
+[2026-03-13 11:15:31] Port 5000 is already listening. Skip starting new Flask process.
+[2026-03-13 11:15:40] HAKKO started.
+[2026-03-13 11:15:46] Chrome kiosk launched.
+[2026-03-13 11:15:54] Flask server restarted (PID: 4084)
+[2026-03-13 12:33:38] Another launcher instance is already running. Exit.
+[2026-03-13 12:34:52] Another launcher instance is already running. Exit.
+[2026-03-13 12:36:03] Another launcher instance is already running. Exit.
+[2026-03-13 12:42:28] Another launcher instance is already running. Exit.
+[2026-03-13 12:50:11] Flask server starting (PID: 5556)
+[2026-03-13 12:50:19] HAKKO started.
+[2026-03-13 12:50:24] Chrome kiosk launched.
+[2026-03-13 12:56:55] Another launcher instance is already running. Exit.
+[2026-03-13 13:14:39] Flask server starting (PID: 4136)
+[2026-03-13 13:14:49] Web port 5000 is not ready yet. Continue startup.
+[2026-03-13 13:14:49] HAKKO started.
+[2026-03-13 13:14:50] Chrome kiosk launched.
+[2026-03-13 13:19:44] Flask server starting (PID: 13640)
+[2026-03-13 13:19:53] Web port 5000 is not ready yet. Continue startup.
+[2026-03-13 13:19:53] HAKKO started.
+[2026-03-13 13:19:55] Chrome kiosk launched.
+[2026-03-13 13:37:45] Flask process stopped. Restarting...
+[2026-03-13 13:37:46] Flask server restarted (PID: 16492)
+[2026-03-13 13:39:23] Flask server starting (PID: 16168)
+[2026-03-13 13:39:31] Web port 5000 is ready.
+[2026-03-13 13:39:31] HAKKO started.
+[2026-03-13 13:39:32] Chrome kiosk launched.
+[2026-03-13 13:41:51] Flask server starting (PID: 12412)
+[2026-03-13 13:41:59] Web port 5000 is ready.
+[2026-03-13 13:41:59] HAKKO started.
+[2026-03-13 13:42:01] Chrome kiosk launched.
+[2026-03-13 13:44:21] Flask process stopped. Restarting...
+[2026-03-13 13:52:49] Flask server starting (PID: 11548)
+[2026-03-13 13:52:59] Web port 5000 is not ready yet. Continue startup.
+[2026-03-13 13:52:59] HAKKO started.
+[2026-03-13 13:53:01] Chrome kiosk launched.
+[2026-03-13 14:45:46] Flask server starting (PID: 12512)
+[2026-03-13 14:45:55] Web port 5000 is not ready yet. Continue startup.
+[2026-03-13 14:45:56] HAKKO started.
+[2026-03-13 14:45:57] Chrome kiosk launched.
+[2026-03-13 14:51:30] Flask server starting (PID: 7376)
+[2026-03-13 14:51:40] Web port 5000 is not ready yet. Continue startup.
+[2026-03-13 14:51:40] HAKKO started.
+[2026-03-13 14:51:42] Chrome kiosk launched.
+[2026-03-15 20:50:50] Port 5000 is already listening. Skip starting new Flask process.
+[2026-03-15 20:50:50] Web port 5000 is ready.
+[2026-03-15 20:50:50] HAKKO executable not found. Skip start.
+[2026-03-15 20:50:50] Chrome kiosk launched.
+[2026-03-15 20:52:17] Another launcher instance is already running. Exit.
+[2026-03-15 20:52:46] Another launcher instance is already running. Exit.
+[2026-03-15 20:53:07] Flask server restarted (PID: 2432)
+[2026-03-15 20:53:26] Flask server starting (PID: 16204)
+[2026-03-15 20:53:35] Web port 5000 is not ready yet. Continue startup.
+[2026-03-15 20:53:35] HAKKO executable not found. Skip start.
+[2026-03-15 20:53:35] Chrome kiosk launched.
+[2026-03-15 20:56:22] Flask server starting (PID: 7984)
+[2026-03-15 20:56:31] Web port 5000 is not ready yet. Continue startup.
+[2026-03-15 20:56:31] HAKKO executable not found. Skip start.
+[2026-03-15 20:56:31] Chrome kiosk launched.
+[2026-03-16 20:32:55] Flask server starting (PID: 20412)
+[2026-03-16 20:33:04] Web port 5000 is not ready yet. Continue startup.
+[2026-03-16 20:33:04] HAKKO executable not found. Skip start.
+[2026-03-16 20:33:04] Chrome kiosk launched.
+[2026-03-17 20:14:16] Flask server starting (PID: 13608)
+[2026-03-17 20:14:25] Web port 5000 is not ready yet. Continue startup.
+[2026-03-17 20:14:25] HAKKO executable not found. Skip start.
+[2026-03-17 20:14:25] Chrome kiosk launched.
+[2026-03-18 20:01:41] Flask server starting (PID: 6592)
+[2026-03-18 20:01:50] Web port 5000 is not ready yet. Continue startup.
+[2026-03-18 20:01:50] HAKKO executable not found. Skip start.
+[2026-03-18 20:01:50] Chrome kiosk launched.
+[2026-03-19 20:22:57] Flask server starting (PID: 26376)
+[2026-03-19 20:23:07] Web port 5000 is not ready yet. Continue startup.
+[2026-03-19 20:23:07] HAKKO executable not found. Skip start.
+[2026-03-19 20:23:07] Chrome kiosk launched.
+[2026-03-20 21:33:51] Flask server starting (PID: 24044)
+[2026-03-20 21:34:01] Web port 5000 is not ready yet. Continue startup.
+[2026-03-20 21:34:01] HAKKO executable not found. Skip start.
+[2026-03-20 21:34:01] Chrome kiosk launched.
+[2026-03-21 13:14:50] Flask server starting (PID: 10176)
+[2026-03-21 13:15:00] Web port 5000 is not ready yet. Continue startup.
+[2026-03-21 13:15:00] HAKKO executable not found. Skip start.
+[2026-03-21 13:15:00] Chrome kiosk launched.
+[2026-03-21 14:33:13] Flask server starting (PID: 15740)
+[2026-03-21 14:33:23] Web port 5000 is not ready yet. Continue startup.
+[2026-03-21 14:33:23] HAKKO executable not found. Skip start.
+[2026-03-21 14:33:23] Chrome kiosk launched.
+[2026-03-21 15:12:13] Flask server starting (PID: 1940)
+[2026-03-21 15:12:22] Web port 5000 is not ready yet. Continue startup.
+[2026-03-21 15:12:22] HAKKO executable not found. Skip start.
+[2026-03-21 15:12:22] Chrome kiosk launched.

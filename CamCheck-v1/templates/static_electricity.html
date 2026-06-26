@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block title %}Static Electricity - NIDEC{% endblock %}
+
+{% block back_btn %}
+    <a href="/" class="header-back-btn">&#9664;</a>
+{% endblock %}
+
+{% block content %}
+<div class="static-electricity-container">
+    <div class="static-form">
+        <div class="form-group-static">
+            <label>Static Electricity Value:</label>
+            <input type="text" id="staticValue" placeholder="Nhập giá trị">
+        </div>
+    </div>
+    
+    <div class="static-result">
+        <div class="result-box">
+            <div id="resultText">CHECK PASS/FAIL</div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('staticValue').addEventListener('input', function() {
+    const value = parseFloat(this.value);
+    const resultText = document.getElementById('resultText');
+    const resultBox = document.querySelector('.result-box');
+    
+    if (isNaN(value)) {
+        resultText.textContent = 'CHECK PASS/FAIL';
+        resultBox.style.backgroundColor = 'white';
+        resultBox.style.color = 'gray';
+    } else if (value < 100) {
+        resultText.textContent = 'PASS';
+        resultBox.style.backgroundColor = '#1faa00';
+        resultBox.style.color = 'white';
+    } else {
+        resultText.textContent = 'FAIL';
+        resultBox.style.backgroundColor = 'red';
+        resultBox.style.color = 'white';
+    }
+});
+</script>
+{% endblock %}

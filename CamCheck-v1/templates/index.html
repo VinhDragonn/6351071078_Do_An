@@ -1,0 +1,389 @@
+{% extends "base.html" %}
+
+{% block title %}Home - NIDEC{% endblock %}
+
+{% block extra_css %}{% endblock %}
+
+{% block content %}
+<div class="home-container">
+    <div class="menu-container">
+        <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="radialMenu">
+            ☰
+        </button>
+        <div class="radial-menu" id="radialMenu">
+            <button class="radial-btn" type="button" onclick="window.location.href='/kpi'" title="KPI">📊</button>
+            <button class="radial-btn" type="button" onclick="window.location.href='/chatbot'" title="Chatbot">🤖</button>
+            <button class="radial-btn" type="button" onclick="window.location.href='/add_user'" title="Thêm nhân viên">➕</button>
+            <button class="radial-btn" type="button" onclick="window.location.href='/search_user'" title="Search">🔍</button>
+            <button class="radial-btn" type="button" id="toggleModeBtn" title="Chuyển QR/Camera">📷</button>
+        </div>
+    </div>
+    
+    <div class="left-panel">
+        <div class="form-group">
+            <label>ID:</label>
+            <input type="text" id="empNo">
+        </div>
+        
+        <div class="form-group">
+            <label>Họ và tên:</label>
+            <input type="text" id="empName" readonly>
+        </div>
+        
+        <div class="form-group">
+            <label>Phòng ban:</label>
+            <input type="text" id="empSection" readonly>
+        </div>
+        
+        <div class="status-message" id="statusMessage">Chờ quét mã QR...</div>
+        
+        <div class="mode-display" id="modeDisplay">Mode: QR</div>
+    </div>
+    
+    <div class="camera-panel">
+        <video id="videoElement" autoplay playsinline style="display:none;"></video>
+        <canvas id="canvas"></canvas>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Chuyển chế độ mặc định thành QR
+let scanMode = 'QR';
+let menuOpen = false;
+let videoElement = document.getElementById('videoElement');
+let canvas = document.getElementById('canvas');
+let ctx = canvas.getContext('2d');
+const uploadCanvas = document.createElement('canvas');
+const uploadCtx = uploadCanvas.getContext('2d');
+const UPLOAD_WIDTH = 320;
+const UPLOAD_HEIGHT = 240;
+let stream = null;
+let processingFrame = false;
+let isCompletingCheckin = false;
+let frozenFace = null;
+let checkinResetTimer = null;
+
+// Initialize client camera
+async function initCamera() {
+    try {
+        stream = await navigator.mediaDevices.getUserMedia({ 
+            video: { 
+                width: { ideal: 640 }, 
+                height: { ideal: 480 },
+                facingMode: 'user'
+            } 
+        });
+        videoElement.srcObject = stream;
+        await videoElement.play();
+        
+        canvas.width = videoElement.videoWidth || 640;
+        canvas.height = videoElement.videoHeight || 480;
+        uploadCanvas.width = UPLOAD_WIDTH;
+        uploadCanvas.height = UPLOAD_HEIGHT;
+        document.getElementById('statusMessage').textContent = 'Camera sẵn sàng - Đang chờ quét khuôn mặt...';
+        requestAnimationFrame(drawLoop);
+        setTimeout(sendFrameLoop, 500);
+        
+    } catch (error) {
+        alert('⚠️ Không thể mở camera!\n\nVui lòng:\n1. Cho phép trình duyệt truy cập camera\n2. Kiểm tra camera có hoạt động không\n3. Đóng các app khác đang dùng camera');
+        document.getElementById('statusMessage').textContent = 'Lỗi: Không thể truy cập camera';
+        document.getElementById('statusMessage').style.color = 'red';
+    }
+}
+
+// Vẽ video lên canvas liên tục (mượt)
+let lastFaces = [];
+function drawLoop() {
+    if (!stream || scanMode !== 'Camera') return;
+    
+    ctx.drawImage(videoElement, 0, 0, canvas.width, canvas.height);
+    
+    // Khi đang hiển thị check-in thành công thì giữ khung mặt cuối cùng đứng yên.
+    const facesToDraw = (isCompletingCheckin && frozenFace) ? [frozenFace] : lastFaces;
+    facesToDraw.forEach(face => {
+        const { x, y, w, h, name, emp_code, section, needs_blink } = face;
+        
+        let color = '#ff0000'; // Đỏ: Unknown
+        if (name !== 'Unknown') {
+            color = needs_blink ? '#ffa500' : '#00ff00'; // Cam nếu cần chớp mắt, xanh nếu đã check-in
+        }
+        
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 3;
+        ctx.strokeRect(x, y, w, h);
+        ctx.fillStyle = color;
+        ctx.fillRect(x, y + h - 35, w, 35);
+        ctx.fillStyle = name !== 'Unknown' && needs_blink ? 'black' : 'white';
+        ctx.font = '16px Arial';
+        ctx.textAlign = 'left';
+        const text = name !== 'Unknown' ? `${emp_code} - ${name}` : 'Unknown';
+        ctx.fillText(text, x + 6, y + h - 10);
+    });
+    
+    requestAnimationFrame(drawLoop);
+}
+
+function startCheckinFlow(face) {
+    if (!face || isCompletingCheckin) return;
+
+    isCompletingCheckin = true;
+    frozenFace = { ...face };
+    lastFaces = [frozenFace];
+
+    document.getElementById('empNo').value = face.emp_code;
+    document.getElementById('empName').value = face.name;
+    document.getElementById('empSection').value = face.section;
+    document.getElementById('statusMessage').textContent = `✓ Check-in thành công: ${face.emp_code} - ${face.name}`;
+    document.getElementById('statusMessage').style.color = 'green';
+
+    if (checkinResetTimer) clearTimeout(checkinResetTimer);
+    checkinResetTimer = setTimeout(() => {
+        if (scanMode === 'Camera') {
+            document.getElementById('empNo').value = '';
+            document.getElementById('empName').value = '';
+            document.getElementById('empSection').value = '';
+            document.getElementById('statusMessage').textContent = 'Đang chờ quét khuôn mặt...';
+            document.getElementById('statusMessage').style.color = 'gray';
+
+            isCompletingCheckin = false;
+            frozenFace = null;
+            lastFaces = [];
+            processingFrame = false;
+            sendFrameLoop();
+        }
+    }, 5000);
+}
+
+// Gửi frame lên server để AI xử lý (tách riêng khỏi vẽ)
+function sendFrameLoop() {
+    if (!stream || scanMode !== 'Camera') return;
+    
+    if (processingFrame || isCompletingCheckin) {
+        setTimeout(sendFrameLoop, 200);
+        return;
+    }
+    
+    processingFrame = true;
+    
+    uploadCtx.drawImage(videoElement, 0, 0, UPLOAD_WIDTH, UPLOAD_HEIGHT);
+    uploadCanvas.toBlob(blob => {
+        if (!blob) {
+            processingFrame = false;
+            setTimeout(sendFrameLoop, 500);
+            return;
+        }
+        
+        const formData = new FormData();
+        formData.append('frame', blob, 'frame.jpg');
+        
+        fetch('/api/process_frame', {
+            method: 'POST',
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success && !isCompletingCheckin) {
+                const faces = data.faces || [];
+                lastFaces = faces;
+
+                const recognizedFace = faces.find(face => face.name !== 'Unknown');
+                if (recognizedFace) {
+                    document.getElementById('empNo').value = recognizedFace.emp_code;
+                    document.getElementById('empName').value = recognizedFace.name;
+                    document.getElementById('empSection').value = recognizedFace.section;
+
+                    if (recognizedFace.already_scanned) {
+                        document.getElementById('statusMessage').textContent = `Đã quét gần đây: ${recognizedFace.emp_code} - ${recognizedFace.name}`;
+                        document.getElementById('statusMessage').style.color = 'blue';
+                    } else if (recognizedFace.needs_blink) {
+                        document.getElementById('statusMessage').textContent = `Nhận diện ${recognizedFace.name} - Vui lòng chớp mắt để xác thực...`;
+                        document.getElementById('statusMessage').style.color = '#ffa500';
+                    } else {
+                        startCheckinFlow(recognizedFace);
+                    }
+                }
+            }
+
+            processingFrame = false;
+            if (!isCompletingCheckin && scanMode === 'Camera') {
+                setTimeout(sendFrameLoop, 200);
+            }
+        })
+        .catch(() => {
+            processingFrame = false;
+            if (scanMode === 'Camera') {
+                setTimeout(sendFrameLoop, 1000);
+            }
+        });
+    }, 'image/jpeg', 0.72);
+    
+}
+
+function stopCamera() {
+    if (checkinResetTimer) {
+        clearTimeout(checkinResetTimer);
+        checkinResetTimer = null;
+    }
+    if (stream) {
+        stream.getTracks().forEach(track => track.stop());
+        stream = null;
+    }
+    lastFaces = [];
+    frozenFace = null;
+    isCompletingCheckin = false;
+    processingFrame = false;
+}
+
+// Menu Button Events
+document.getElementById('menuBtn').addEventListener('click', function(e) {
+    e.stopPropagation();
+    const menuContainer = document.querySelector('.menu-container');
+    menuContainer.classList.toggle('open');
+    menuOpen = menuContainer.classList.contains('open');
+    this.setAttribute('aria-expanded', menuOpen ? 'true' : 'false');
+});
+
+// Close menu when clicking any radial button (except toggleModeBtn)
+document.querySelectorAll('.radial-btn').forEach(btn => {
+    btn.addEventListener('click', function(e) {
+        if (btn.id !== 'toggleModeBtn') {
+            const menuContainer = document.querySelector('.menu-container');
+            menuContainer.classList.remove('open');
+            menuOpen = false;
+            document.getElementById('menuBtn').setAttribute('aria-expanded', 'false');
+        }
+    });
+});
+
+// Close menu when clicking outside
+document.addEventListener('click', function(e) {
+    const menuContainer = document.querySelector('.menu-container');
+    if (!menuContainer.contains(e.target) && !e.target.closest('.radial-menu')) {
+        menuContainer.classList.remove('open');
+        menuOpen = false;
+        document.getElementById('menuBtn').setAttribute('aria-expanded', 'false');
+    }
+});
+
+// Chuyển đổi Mode: QR vs Camera
+document.getElementById('toggleModeBtn').addEventListener('click', function() {
+    scanMode = scanMode === 'Camera' ? 'QR' : 'Camera';
+    document.getElementById('modeDisplay').textContent = 'Mode: ' + scanMode;
+    document.getElementById('toggleModeBtn').textContent = scanMode === 'Camera' ? '🔳' : '📷';
+    
+    const statusMessage = document.getElementById('statusMessage');
+    const empNoInput = document.getElementById('empNo');
+    
+    // Ẩn menu khi chuyển chế độ
+    document.querySelector('.menu-container').classList.remove('open');
+    menuOpen = false;
+    document.getElementById('menuBtn').setAttribute('aria-expanded', 'false');
+    
+    if (scanMode === 'QR') {
+        statusMessage.textContent = 'Chờ quét mã QR...';
+        statusMessage.style.color = 'gray';
+        empNoInput.readOnly = false;
+        empNoInput.value = '';
+        empNoInput.focus();
+        
+        stopCamera();
+        drawQRPlaceholder();
+    } else {
+        statusMessage.textContent = 'Đang khởi động Camera...';
+        statusMessage.style.color = 'gray';
+        empNoInput.readOnly = true;
+        empNoInput.value = '';
+        
+        initCamera();
+    }
+});
+
+// Handle QR scan (Enter key)
+document.getElementById('empNo').addEventListener('keypress', function(e) {
+    if (e.key === 'Enter' && scanMode === 'QR') {
+        e.preventDefault();
+        const empCode = this.value.trim();
+        if (!empCode) return;
+       console.log("[" + empCode + "]");
+       console.log(empCode.length);
+        document.getElementById('empNo').value = '';
+        document.getElementById('empName').value = '';
+        document.getElementById('empSection').value = '';
+        document.getElementById('statusMessage').textContent = 'Đang xác thực check-in...';
+        document.getElementById('statusMessage').style.color = 'gray';
+        
+        fetch(`/api/get_employee/${empCode}`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    document.getElementById('empNo').value = data.data.emp_code;
+                    document.getElementById('empName').value = data.data.name;
+                    document.getElementById('empSection').value = data.data.section;
+                    
+                    if (data.data.photo_url) {
+                        const img = new Image();
+                        img.onload = function() {
+                            canvas.width = 640;
+                            canvas.height = 480;
+                            ctx.fillStyle = 'black';
+                            ctx.fillRect(0, 0, canvas.width, canvas.height);
+                            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                        };
+                        img.src = data.data.photo_url + '?t=' + new Date().getTime();
+                    }
+                    document.getElementById('statusMessage').textContent = `✓ Check-in thành công: ${data.data.emp_code} - ${data.data.name}`;
+                    document.getElementById('statusMessage').style.color = 'green';
+                    
+                    // Reset lại sau 10 giây
+                    setTimeout(() => {
+                        if (scanMode === 'QR') {
+                            document.getElementById('empNo').value = '';
+                            document.getElementById('empName').value = '';
+                            document.getElementById('empSection').value = '';
+                            document.getElementById('statusMessage').textContent = 'Chờ quét mã QR...';
+                            document.getElementById('statusMessage').style.color = 'gray';
+                            document.getElementById('empNo').focus();
+                            drawQRPlaceholder();
+                        }
+                    }, 8000);
+                } else {
+                    document.getElementById('statusMessage').textContent = data.message;
+                    document.getElementById('statusMessage').style.color = 'red';
+                    
+                    setTimeout(() => {
+                        if (scanMode === 'QR') {
+                            document.getElementById('statusMessage').textContent = 'Chờ quét mã QR...';
+                            document.getElementById('statusMessage').style.color = 'gray';
+                            document.getElementById('empNo').focus();
+                        }
+                    }, 5000);
+                }
+            })
+            .catch(error => {
+                document.getElementById('statusMessage').textContent = 'Lỗi kết nối';
+                document.getElementById('statusMessage').style.color = 'red';
+            });
+    }
+});
+
+// Hàm hỗ trợ vẽ placeholder cho màn hình QR
+function drawQRPlaceholder() {
+    canvas.width = canvas.width || 640;
+    canvas.height = canvas.height || 480;
+    ctx.fillStyle = 'black';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#1faa00';
+    ctx.font = '24px Arial';
+    ctx.textAlign = 'center';
+    ctx.fillText('QR', canvas.width / 2, canvas.height / 2);
+}
+
+// Khởi chạy chế độ QR thay vì Camera khi mới load trang
+window.onload = function() {
+    drawQRPlaceholder();
+    document.getElementById('empNo').focus(); // Auto focus vào ô ID để quét luôn
+};
+</script>
+{% endblock %}

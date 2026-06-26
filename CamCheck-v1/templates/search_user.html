@@ -1,0 +1,261 @@
+{% extends "base.html" %}
+
+{% block title %}Search User - NIDEC{% endblock %}
+
+{% block back_btn %}
+    <a href="/" class="header-back-btn">&#9664;</a>
+{% endblock %}
+
+{% block content %} 
+<div class="search-container">
+    <div class="search-header">
+        <div class="search-form">
+            <div class="search-group">
+                <label>Emp.Code:</label>
+                <input type="text" id="empCode" placeholder="Nhập mã NV">
+            </div>
+            
+            <div class="search-group">
+                <label>Time:</label>
+                <input type="text" id="timeRange" placeholder="YYYY-MM-DD ~ YYYY-MM-DD" readonly>
+            </div>
+            
+            <button class="btn btn-primary" id="dateBtn">Date</button>
+            <button class="btn btn-primary" id="userBtn">User</button>
+            <button class="btn btn-primary" id="checkinBtn">Checkin</button>
+            <button class="btn btn-danger" id="deleteBtn" disabled>Delete</button>
+        </div>
+    </div>
+    
+    <div class="table-container">
+        <table id="dataTable">
+            <thead>
+                <tr>
+                    <th><input type="checkbox" id="selectAll"></th>
+                    <th>Employee Name</th>
+                    <th>Employee Code</th>
+                    <th>Section</th>
+                    <th>Time (Created/Scan)</th>
+                    <th>Check tĩnh điện</th> </tr>
+                </tr>
+            </thead>
+            <tbody id="tableBody">
+                <tr>
+                    <td colspan="6" style="text-align: center; padding: 20px;">Nhấn User hoặc Checkin để xem dữ liệu</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    
+    <!-- Date Picker Modal -->
+    <div id="dateModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>Chọn ngày</h2>
+            <div class="date-picker-container">
+                <div>
+                    <label>Từ ngày:</label>
+                    <input type="date" id="fromDate">
+                </div>
+                <div>
+                    <label>Đến ngày:</label>
+                    <input type="date" id="toDate">
+                </div>
+            </div>
+            <button class="btn btn-primary" id="confirmDateBtn">OK</button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let currentMode = '';  // 'user' or 'checkin'
+
+// Date picker modal
+document.getElementById('dateBtn').addEventListener('click', function() {
+    document.getElementById('dateModal').style.display = 'block';
+});
+
+document.querySelector('.close').addEventListener('click', function() {
+    document.getElementById('dateModal').style.display = 'none';
+});
+
+document.getElementById('confirmDateBtn').addEventListener('click', function() {
+    const fromDate = document.getElementById('fromDate').value;
+    const toDate = document.getElementById('toDate').value;
+    
+    if (fromDate && toDate) {
+        document.getElementById('timeRange').value = `${fromDate} ~ ${toDate}`;
+        document.getElementById('dateModal').style.display = 'none';
+    } else {
+        alert('Vui lòng chọn cả hai ngày');
+    }
+});
+
+// Fetch all users (and filter by ID if provided)
+document.getElementById('userBtn').addEventListener('click', function() {
+    currentMode = 'user';
+    document.getElementById('deleteBtn').disabled = false;
+    document.getElementById('deleteBtn').style.backgroundColor = 'red';
+    
+    // Lấy giá trị nhập trong ô Emp.Code
+    const empCodeFilter = document.getElementById('empCode').value.trim();
+    
+    fetch('/api/fetch_all_users')
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                let usersToDisplay = data.data;
+                
+                // Lọc danh sách nếu có nhập ID
+                if (empCodeFilter !== "") {
+                    usersToDisplay = usersToDisplay.filter(user => {
+                        // Ép kiểu về chuỗi (String), xóa khoảng trắng (trim) và kiểm tra chứa chuỗi
+                        const safeUserCode = String(user.code).trim();
+                        return safeUserCode.includes(empCodeFilter);
+                    });
+                }
+                
+                // Hiển thị danh sách sau khi đã xử lý
+                displayData(usersToDisplay);
+            } else {
+                alert(data.message);
+            }
+        })
+        .catch(error => {
+            alert('Lỗi kết nối: ' + error);
+        });
+});
+
+// Search checkins
+document.getElementById('checkinBtn').addEventListener('click', function() {
+    currentMode = 'checkin';
+    document.getElementById('deleteBtn').disabled = true;
+    document.getElementById('deleteBtn').style.backgroundColor = 'gray';
+    
+    const empCode = document.getElementById('empCode').value.trim();
+    const timeRange = document.getElementById('timeRange').value.trim();
+    
+    // Đã xóa/comment đoạn chặn empCode trống để cho phép tìm tất cả
+    /*
+    if (!empCode) {
+        alert('Vui lòng nhập Emp.Code để tìm kiếm check-in!');
+        return;
+    }
+    */
+    
+    // Vẫn bắt buộc phải chọn ngày
+    if (!timeRange) {
+        alert('Vui lòng chọn Time Range (từ ngày - đến ngày) để tìm kiếm!');
+        return;
+    }
+    
+    fetch('/api/search_checkins', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+            emp_code: empCode,
+            time_range: timeRange
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            displayData(data.data);
+        } else {
+            alert(data.message);
+        }
+    })
+    .catch(error => {
+        alert('Lỗi kết nối: ' + error);
+    });
+});
+
+// Display data in table
+// Display data in table
+function displayData(data) {
+    const tableBody = document.getElementById('tableBody');
+    tableBody.innerHTML = '';
+    
+    if (data.length === 0) {
+        // SỬA COLSPAN Ở ĐÂY TỪ 5 THÀNH 6
+        tableBody.innerHTML = '<tr><td colspan="6" style="text-align: center;">Không có dữ liệu</td></tr>';
+        return;
+    }
+    
+    data.forEach(item => {
+        const row = document.createElement('tr');
+        
+        // Tạo style màu chữ cho đẹp (Tùy chọn)
+        let staticHtml = item.static_result;
+        if (staticHtml === 'PASS') {
+            staticHtml = `<span style="color: green; font-weight: bold;">${staticHtml}</span>`;
+        } else if (staticHtml === 'FAIL') {
+            staticHtml = `<span style="color: red; font-weight: bold;">${staticHtml}</span>`;
+        }
+
+        row.innerHTML = `
+            <td><input type="checkbox" class="row-checkbox" data-code="${item.code}"></td>
+            <td>${item.name}</td>
+            <td>${item.code}</td>
+            <td>${item.section}</td>
+            <td>${item.time}</td>
+            <td>${staticHtml}</td> `;
+        tableBody.appendChild(row);
+    });
+}
+
+// Select all checkbox
+document.getElementById('selectAll').addEventListener('change', function() {
+    const checkboxes = document.querySelectorAll('.row-checkbox');
+    checkboxes.forEach(cb => cb.checked = this.checked);
+});
+
+// Delete employees
+document.getElementById('deleteBtn').addEventListener('click', function() {
+    if (currentMode !== 'user') {
+        alert('Chỉ có thể xóa trong chế độ User');
+        return;
+    }
+    
+    const selectedCheckboxes = document.querySelectorAll('.row-checkbox:checked');
+    
+    if (selectedCheckboxes.length === 0) {
+        alert('Vui lòng chọn ít nhất một nhân viên để xóa!\n(Giữ Ctrl + Click để chọn nhiều người)');
+        return;
+    }
+    
+    const empCodes = Array.from(selectedCheckboxes).map(cb => cb.dataset.code);
+    
+    if (!confirm(`Bạn có chắc chắn muốn xóa ${empCodes.length} nhân viên?\n${empCodes.join(', ')}`)) {
+        return;
+    }
+    
+    fetch('/api/delete_employees', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+            emp_codes: empCodes
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert(data.message);
+            // Reload user list
+            document.getElementById('userBtn').click();
+        } else {
+            alert(data.message);
+        }
+    })
+    .catch(error => {
+        alert('Lỗi kết nối: ' + error);
+    });
+});
+</script>
+{% endblock %}

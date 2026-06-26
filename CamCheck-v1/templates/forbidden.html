@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+
+{% block title %}Forbidden - CamCheck{% endblock %}
+
+{% block back_btn %}
+    <a href="/" class="header-back-btn">&#9664;</a>
+{% endblock %}
+
+{% block content %}
+<div class="login-container">
+    <div class="login-card">
+        <h2>403 - Forbidden</h2>
+        <p>{{ message or 'Bạn không có quyền thực hiện thao tác này.' }}</p>
+    </div>
+</div>
+{% endblock %}

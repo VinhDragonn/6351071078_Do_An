@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block title %}Register User - CamCheck{% endblock %}
+
+{% block back_btn %}
+    <a href="/" class="header-back-btn" onclick="if (window.history.length > 1) { window.history.back(); return false; }">&#9664;</a>
+{% endblock %}
+
+{% block content %}
+<div class="login-container">
+    <div class="login-card">
+        <h2>Đăng ký tài khoản</h2>
+        <p>Chỉ admin mới được tạo tài khoản mới.</p>
+
+        <div class="login-field">
+            <label for="regUsername">Username</label>
+            <input id="regUsername" type="text" autocomplete="off" />
+        </div>
+
+        <div class="login-field">
+            <label for="regPassword">Password</label>
+            <input id="regPassword" type="password" autocomplete="new-password" />
+        </div>
+
+        <div class="login-field">
+            <label for="regRole">Role</label>
+            <select id="regRole">
+                <option value="viewer">viewer</option>
+                <option value="supervisor">supervisor</option>
+                <option value="admin">admin</option>
+            </select>
+        </div>
+
+        <button id="registerBtn" class="btn btn-primary">Tạo tài khoản</button>
+        <div id="registerStatus" class="login-status"></div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+async function createUser() {
+    const username = document.getElementById('regUsername').value.trim();
+    const password = document.getElementById('regPassword').value;
+    const role = document.getElementById('regRole').value;
+    const status = document.getElementById('registerStatus');
+
+    if (!username || !password) {
+        status.textContent = 'Vui lòng nhập đầy đủ username/password';
+        status.style.color = 'red';
+        return;
+    }
+
+    const btn = document.getElementById('registerBtn');
+    btn.disabled = true;
+    btn.textContent = 'Đang tạo...';
+
+    try {
+        const res = await fetch('/api/register', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({username, password, role})
+        });
+        const data = await res.json();
+
+        if (!data.success) {
+            status.textContent = data.message || 'Tạo tài khoản thất bại';
+            status.style.color = 'red';
+            return;
+        }
+
+        status.textContent = data.message;
+        status.style.color = '#1faa00';
+        document.getElementById('regUsername').value = '';
+        document.getElementById('regPassword').value = '';
+        document.getElementById('regRole').value = 'viewer';
+    } catch (e) {
+        status.textContent = 'Lỗi kết nối';
+        status.style.color = 'red';
+    } finally {
+        btn.disabled = false;
+        btn.textContent = 'Tạo tài khoản';
+    }
+}
+
+document.getElementById('registerBtn').addEventListener('click', createUser);
+</script>
+{% endblock %}

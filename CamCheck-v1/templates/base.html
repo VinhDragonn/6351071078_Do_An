@@ -1,0 +1,44 @@
+    <!DOCTYPE html>
+    <html lang="vi">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=3">        {% block extra_css %}{% endblock %}
+    </head>
+    <body>
+        <div class="container">
+            <div class="card">
+                <div class="header">
+                    <div class="header-title">
+                        {% block back_btn %}{% endblock %}
+                        <h1>CamCheck Attendance</h1>
+                        {% if session.get('user_id') %}
+                        <div class="header-actions">
+                            {% if session.get('role') == 'admin' %}
+                            <a href="/register" class="header-link-btn">Register</a>
+                            <a href="/audit-logs" class="header-link-btn">Audit Logs</a>
+                            {% endif %}
+                            <a href="/api/docs" class="header-link-btn">API Docs</a>
+                            {% set username = session.get('username', 'user') %}
+                            {% set role = session.get('role', 'viewer') %}
+                            <span class="header-user">
+                                {{ username }}{% if role and role != username %} ({{ role }}){% endif %}
+                            </span>
+                            <a href="/logout" class="header-link-btn danger">Logout</a>
+                        </div>
+                        {% endif %}
+                    </div>
+                    <div class="header-line"></div>
+                </div>
+                
+                <div class="content">
+                    {% block content %}{% endblock %}
+                </div>
+            </div>
+        </div>
+        <div id="globalNotifications" class="global-notifications"></div>
+        
+        <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+        {% block extra_js %}{% endblock %}
+    </body>
+    </html>

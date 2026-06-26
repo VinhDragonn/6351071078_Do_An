@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}API Docs - CamCheck{% endblock %}
+
+{% block back_btn %}
+    <a href="/" class="header-back-btn">&#9664;</a>
+{% endblock %}
+
+{% block content %}
+<div class="api-docs-container">
+    <h2>CamCheck API Documentation</h2>
+    <p>OpenAPI JSON: <a href="/api/openapi.json" target="_blank">/api/openapi.json</a></p>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Method</th>
+                <th>Endpoint</th>
+                <th>Description</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr><td>POST</td><td>/api/login</td><td>Đăng nhập hệ thống</td></tr>
+            <tr><td>POST</td><td>/api/register</td><td>Tạo tài khoản mới (admin)</td></tr>
+            <tr><td>GET</td><td>/api/audit_logs</td><td>Xem nhật ký thao tác (admin)</td></tr>
+            <tr><td>POST</td><td>/api/process_frame</td><td>Check-in bằng camera (khuôn mặt)</td></tr>
+            <tr><td>GET</td><td>/api/get_employee/&lt;emp_code&gt;</td><td>Check-in bằng QR/ID</td></tr>
+            <tr><td>POST</td><td>/api/search_checkins</td><td>Tra cứu lịch sử check-in</td></tr>
+            <tr><td>POST</td><td>/api/kpi_summary</td><td>Lấy dữ liệu tổng hợp KPI</td></tr>
+            <tr><td>POST</td><td>/api/kpi_export</td><td>Xuất báo cáo KPI (CSV/XLSX/PDF)</td></tr>
+            <tr><td>GET</td><td>/api/notifications/stream</td><td>Realtime notification qua SSE</td></tr>
+        </tbody>
+    </table>
+</div>
+{% endblock %}
